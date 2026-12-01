@@ -4,13 +4,15 @@
 #include <cuda_runtime.h>
 
 // Define the kernel (a function that runs in the GPU)
-__global__ void vectorAdd(float *a, float *b, float *c) {
+__global__ void vectorAdd(float *a, float *b, float *c) 
+    {
     int i = threadIdx.x;
     c[i] = a[i] + b[i];
-}
+    }
 
-int main() {
-    // Set up variables and allocate host (CPU) memory (RAM)
+int main() 
+    {
+    // Set up variables and allocate host (CPU) memory (RAM) - use h_ prefix for host
     int n = 8;
     size_t bytes = n * sizeof(float);
 
@@ -18,10 +20,11 @@ int main() {
     float *h_b = (float*)malloc(bytes);
     float *h_c = (float*)malloc(bytes);
 
-    for (int i = 0; i < n; ++i) {
+    for (int i = 0; i < n; ++i)            // ++i is more efficient than i++ if we just want to increment i and don't care about the previous value
+        {
         h_a[i] = (float)i;
         h_b[i] = (float)(i * 2);
-    }
+        }
 
     // Declare device (GPU) pointers and allocate device memory (VRAM)
     float *d_a, *d_b, *d_c;
@@ -29,13 +32,18 @@ int main() {
     cudaMalloc((void**)&d_b, bytes);
     cudaMalloc((void**)&d_c, bytes);
 
+    
+    // Copy data from host to device
     cudaMemcpy(d_a, h_a, bytes, cudaMemcpyHostToDevice);
     cudaMemcpy(d_b, h_b, bytes, cudaMemcpyHostToDevice);
 
+    // Run the kernel
     vectorAdd<<<1, 8>>>(d_a, d_b, d_c);
 
+    // Copy results back to host
     cudaMemcpy(h_c, d_c, bytes, cudaMemcpyDeviceToHost);
 
+    // Verification
     int success = 1;
     for (int i = 0; i < n; ++i) {
         if (fabs(h_c[i] - (h_a[i] + h_b[i])) > 1e-5f) { // never compare floats with ==
@@ -49,6 +57,7 @@ int main() {
         printf("All elements are correct.\n");
     }
 
+    // Cleanup
     free(h_a);
     free(h_b);
     free(h_c);

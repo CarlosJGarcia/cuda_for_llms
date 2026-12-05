@@ -17,10 +17,15 @@ int main()
     int n = 8;                             // Number of items on each vector
     size_t bytes = n * sizeof(float);      // Number of bytes needed for each vector 
 
+    const char *ANSI_yellow = "\033[93m";
+    const char *ANSI_reset = "\033[0m";    
+
+    printf("%s\nAllocating host memory%s\n", ANSI_yellow, ANSI_reset);
     float *h_a = (float*)malloc(bytes);
     float *h_b = (float*)malloc(bytes);
     float *h_c = (float*)malloc(bytes);
 
+    printf("%sAssign value to vectors in host memory%s\n", ANSI_yellow, ANSI_reset);
     for (int i = 0; i < n; ++i)            // ++i is more efficient than i++ if we just want to increment i and don't care about the previous value
         {
         h_a[i] = (float)i;
@@ -29,23 +34,28 @@ int main()
 
     // Declare device (GPU) pointers and allocate device memory (VRAM)
     float *d_a, *d_b, *d_c;
+    printf("%s\nAllocating VRAM%s\n", ANSI_yellow, ANSI_reset);
     cudaMalloc((void**)&d_a, bytes);
     cudaMalloc((void**)&d_b, bytes);
     cudaMalloc((void**)&d_c, bytes);
 
     
     // Copy data from host to device
+    printf("%sCopy data from RAM (host) to VRAM (device)%s\n", ANSI_yellow, ANSI_reset);
     cudaMemcpy(d_a, h_a, bytes, cudaMemcpyHostToDevice);
     cudaMemcpy(d_b, h_b, bytes, cudaMemcpyHostToDevice);
 
     // Run the kernel
+    printf("%sRunning the kernel in the GPU%s\n", ANSI_yellow, ANSI_reset);
     vectorAdd<<<1, 8>>>(d_a, d_b, d_c);
 
     // Copy results back to host
+    printf("%sCopy data back to host%s\n", ANSI_yellow, ANSI_reset);
     cudaMemcpy(h_c, d_c, bytes, cudaMemcpyDeviceToHost);
 
     // Verification
     int success = 1;
+    printf("%s\nVerification in CPU. Result: %s", ANSI_yellow, ANSI_reset);
     for (int i = 0; i < n; ++i) {
         if (fabs(h_c[i] - (h_a[i] + h_b[i])) > 1e-5f) { // never compare floats with ==
             printf("Error at index %d: Got %f, expected %f\n",
@@ -55,7 +65,7 @@ int main()
         }
     }
     if (success) {
-        printf("All elements are correct.\n");
+        printf("All elements are correct.\n\n");
     }
 
     // Cleanup

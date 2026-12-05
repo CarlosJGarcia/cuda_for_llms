@@ -14,8 +14,8 @@ __global__ void vectorAdd(float *a, float *b, float *c)   // a, b and c point to
 int main() 
     {
     // Set up variables and allocate host (CPU) memory (RAM) - use h_ prefix for host
-    int n = 8;
-    size_t bytes = n * sizeof(float);
+    int n = 8;                             // Number of items on each vector
+    size_t bytes = n * sizeof(float);      // Number of bytes needed for each vector 
 
     float *h_a = (float*)malloc(bytes);
     float *h_b = (float*)malloc(bytes);

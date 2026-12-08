@@ -26,7 +26,7 @@ int main()
     const char *ANSI_yellow = "\033[93m";
     const char *ANSI_reset = "\033[0m";    
 
-    printf("%s\nAllocating host memory%s\n", ANSI_yellow, ANSI_reset);
+    printf("\n%sAllocating host memory%s\n", ANSI_yellow, ANSI_reset);
     float *h_a = (float*)malloc(bytes);
     float *h_b = (float*)malloc(bytes);
     float *h_c = (float*)malloc(bytes);
@@ -40,7 +40,7 @@ int main()
 
     // Declare device (GPU) pointers and allocate device memory (VRAM)
     float *d_a, *d_b, *d_c;
-    printf("%s\nAllocating VRAM%s\n", ANSI_yellow, ANSI_reset);
+    printf("\n%sAllocating VRAM%s\n", ANSI_yellow, ANSI_reset);
     cudaMalloc((void**)&d_a, bytes);
     cudaMalloc((void**)&d_b, bytes);
     cudaMalloc((void**)&d_c, bytes);
@@ -52,7 +52,7 @@ int main()
     cudaMemcpy(d_b, h_b, bytes, cudaMemcpyHostToDevice);
 
     // Run the kernel using 1 Block and 8 Threads
-    printf("%sRunning the kernel in the GPU%s\n", ANSI_yellow, ANSI_reset);
+    printf("\n%sRunning the kernel in the GPU%s\n", ANSI_yellow, ANSI_reset);
     vectorAdd<<<1, 8>>>(d_a, d_b, d_c);
 
     // Copy results back to host
@@ -61,18 +61,20 @@ int main()
 
     // Verification
     int success = 1;
-    printf("%s\nVerification in CPU. Result: %s", ANSI_yellow, ANSI_reset);
-    for (int i = 0; i < n; ++i) {
-        if (fabs(h_c[i] - (h_a[i] + h_b[i])) > 1e-5f) { // never compare floats with ==
-            printf("Error at index %d: Got %f, expected %f\n",
-                   i, h_c[i], (h_a[i] + h_b[i]));
+    printf("%s\nCalculate in the CPU and compare. Result: %s", ANSI_yellow, ANSI_reset);
+    for (int i = 0; i < n; ++i) 
+        {
+        if (fabs(h_c[i] - (h_a[i] + h_b[i])) > 1e-5f)  // never compare floats with ==
+            { 
+            printf("Error at index %d: Got %f, expected %f\n", i, h_c[i], (h_a[i] + h_b[i]));
             success = 0;
             break;
+            }
         }
-    }
-    if (success) {
+    if (success) 
+        {
         printf("All elements are correct.\n\n");
-    }
+        }
 
     // Cleanup
     free(h_a);
@@ -83,4 +85,4 @@ int main()
     cudaFree(d_c);
 
     return 0;
-}
+    }

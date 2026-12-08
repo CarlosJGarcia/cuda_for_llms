@@ -1,15 +1,21 @@
+// vecadd.cu Sums two vectors of 8 elements
+
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <cuda_runtime.h>
 
-// Define the kernel (a function that runs in the GPU). a, b and c are pointers and they contain the starting memory address of an array
-// In C/C++ a, b and c are "raw arrays" = blocks of memory accessed via pointers. In matehmatics and computing, these "arrays" are vectors (1-dimension)
-__global__ void vectorAdd(float *a, float *b, float *c)   // a, b and c point to blocks of memory 'sliced' into float-sized slots. Every slot is an item on the array (a float)
+// Define the kernel (a function that runs in the GPU
+// Parameters: Three pointers a, b and c. They contain the starting memory address of an array. Array elements are float.
+// a, b and c point to blocks of memory 'sliced' into float-sized slots. Every slot is an item on the array (a float)
+// In C/C++ a, b and c are "raw arrays" = blocks of memory accessed via pointers. 
+// In mathematics and computing, these "arrays" are vectors (1-dimension)
+__global__ void vectorAdd(float *a, float *b, float *c)   
     {
     int i = threadIdx.x;          // threadIdx.x is the unique ID of each GPU worker (thread). i is an index so it is an int.
-    c[i] = a[i] + b[i];           // Add item a[i] + item b[i] and store the result in slot c[i]
+    c[i] = a[i] + b[i];           // Sum items in a[i] and b[i] and store the result in c[i]
     }
+
 
 int main() 
     {
@@ -45,7 +51,7 @@ int main()
     cudaMemcpy(d_a, h_a, bytes, cudaMemcpyHostToDevice);
     cudaMemcpy(d_b, h_b, bytes, cudaMemcpyHostToDevice);
 
-    // Run the kernel
+    // Run the kernel using 1 Block and 8 Threads
     printf("%sRunning the kernel in the GPU%s\n", ANSI_yellow, ANSI_reset);
     vectorAdd<<<1, 8>>>(d_a, d_b, d_c);
 

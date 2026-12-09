@@ -1,4 +1,4 @@
-// scale-vecadd.cu scale up vecadd. Sums two vectors of 8 elements
+// scale-vecadd.cu scale up vecadd. Sums two vectors of 1 million elements each one
 
 #include <cmath>
 #include <cstdio>
@@ -28,7 +28,7 @@ __global__ void vectorAdd(float *a, float *b, float *c, int n)
 int main() 
     {
     // Set up variables and allocate host (CPU) memory (RAM) - use h_ prefix for host
-    int n = 8;                             // Number of items on each vector
+    int n = 1000000;                       // Number of items on each vector (1 million)
     size_t bytes = n * sizeof(float);      // Number of bytes needed for each vector 
 
     // Choose a reasonable block size. It must be a multiple of the 32-thread warp size and no larger than 1024; values from 128 to 1024 are typical.

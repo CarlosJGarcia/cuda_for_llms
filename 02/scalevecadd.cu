@@ -63,7 +63,7 @@ int main()
 
     // Run the kernel using 1 Block and 8 Threads
     printf("\n%sRunning the kernel in the GPU%s\n", ANSI_yellow, ANSI_reset);
-    vectorAdd<<<1, 8>>>(d_a, d_b, d_c);
+    vectorAdd<<<blocksPerGrid, threadsPerBlock>>>(d_a, d_b, d_c);
 
     // Copy results back to host
     printf("%sCopy data back to host%s\n", ANSI_yellow, ANSI_reset);

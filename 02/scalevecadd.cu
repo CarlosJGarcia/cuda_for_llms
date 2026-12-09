@@ -10,14 +10,18 @@
 // a, b and c point to blocks of memory 'sliced' into float-sized slots. Every slot is an item on the array (a float)
 // In C/C++ a, b and c are "raw arrays" = blocks of memory accessed via pointers. 
 // In mathematics and computing, these "arrays" are vectors (1-dimension)
-__global__ void vectorAdd(float *a, float *b, float *c)   
+// Scalable vector addition kernel with boundary checking
+__global__ void vectorAdd(float *a, float *b, float *c, int n)   
     {
     // i is an index so it is an int.    
     // blockIdx.x  ID of the current Block (floor number)
     // blockDim. x The total number of threads in a block (how many rooms are on each floor)
     // threadIdx.x ID of the current thread within the block (door number)
     int i = blockIdx.x * blockDim.x + threadIdx.x; 
-    c[i] = a[i] + b[i];                                  // Sum items in a[i] and b[i] and store the result in c[i]
+    if (i < n) 
+        {
+        c[i] = a[i] + b[i];                                  // Sum items in a[i] and b[i] and store the result in c[i]
+        }
     }
 
 
@@ -63,7 +67,7 @@ int main()
 
     // Run the kernel using 1 Block and 8 Threads
     printf("\n%sRunning the kernel in the GPU%s\n", ANSI_yellow, ANSI_reset);
-    vectorAdd<<<blocksPerGrid, threadsPerBlock>>>(d_a, d_b, d_c);
+    vectorAdd<<<blocksPerGrid, threadsPerBlock>>>(d_a, d_b, d_c, n);
 
     // Copy results back to host
     printf("%sCopy data back to host%s\n", ANSI_yellow, ANSI_reset);

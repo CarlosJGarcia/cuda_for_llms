@@ -6,8 +6,6 @@
 | size.cu | Shows the size of a float in bytes | |
 
 
-
-
 ---
 ### Notes
 

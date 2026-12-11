@@ -1,4 +1,5 @@
 // GPU implementation of batch image processing
+#include <cstdio>
 
 // Host-side launch configuration (these are separate from the kernel's
 // parameters of the same name below, which receive their own copies).
@@ -22,5 +23,6 @@ __global__ void normalizeImageBatch(const float* input, float* output, float mea
 
 int main()
     {
+    printf("\nTodo bien.\n\n");    
     return 0;    
     }

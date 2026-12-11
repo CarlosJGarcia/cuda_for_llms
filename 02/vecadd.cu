@@ -1,5 +1,6 @@
 // vecadd.cu Sums two vectors of 8 elements
 
+
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -26,6 +27,7 @@ int main()
     const char *ANSI_yellow = "\033[93m";
     const char *ANSI_reset = "\033[0m";    
 
+    // nvcc compiles .cu files as C++ by default, so float *h = malloc(bytes) requires the (float *) casting -> float *h = (float *)malloc(bytes)
     printf("\n%sAllocating host memory%s\n", ANSI_yellow, ANSI_reset);
     float *h_a = (float*)malloc(bytes);
     float *h_b = (float*)malloc(bytes);

@@ -1,0 +1,10 @@
+# ./cr filename - compile filename.cu to the build folder and run it
+#!/usr/bin/env bash
+
+if [ -z "$1" ]; then
+    echo "Usage: ./cr <filename>"
+    exit 1
+fi
+
+nvcc -arch=native $1.cu -o build/$1
+./build/$1

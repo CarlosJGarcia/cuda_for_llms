@@ -10,7 +10,9 @@ In CUDA programming, you're always working with two separate computing environme
 - Device: The GPU and its dedicated video memory (VRAM). This is where the parallel magic happens.
 - VRAM: The hardware architecture was built to accelerate graphics, with thousands of simple cores for parallel processing. It is perfect for the massive, parallel computations required to train and run neural networks. So, the "Video" RAM became the workhorse for AI.
 
-- MLP: Multi Layer Perceptron. Neural network with an input layer, one or several hidden layers and an output layer. The 'hello, world' of neural networks
+- nvcc: Nvidia CUDA Compiler
+- CUDA: Compute Unified Device Architecture
 - MEAP: Manning Early Access Program
+- MLP: Multi Layer Perceptron. Neural network with an input layer, one or several hidden layers and an output layer. The 'hello, world' of neural networks
 - MNIST: Modified National Institute of Standards and Technoloy. Refers to the normalized dataset with 70000 handwritten digits 0-9
 

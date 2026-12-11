@@ -1,4 +1,4 @@
-# CPU implementation of 3D tensor addition
+// CPU implementation of 3D tensor addition
 
 #include <stdio.h>
 #include <stdlib.h>

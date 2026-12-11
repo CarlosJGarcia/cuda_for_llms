@@ -1,4 +1,4 @@
-# GPU implementation of 3D tensor addition
+// GPU implementation of 3D tensor addition
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -12,9 +12,15 @@ __global__ void tensorAdd3D_kernel(const float* A, const float* B, float* C, int
 
     if (z_dim < depth && y_dim < height && x_dim < width) 
         { 
-        int index = z_dim * (height * width) + y_dim * width + x_dim; #3
-        C[index] = A[index] + B[index]; #4
+        int index = z_dim * (height * width) + y_dim * width + x_dim; 
+        C[index] = A[index] + B[index];
         }
+    }
+
+
+int main()
+    {
+    return 0;
     }
 
 

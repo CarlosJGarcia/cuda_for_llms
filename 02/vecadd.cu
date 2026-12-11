@@ -1,20 +1,19 @@
 // vecadd.cu Sums two vectors of 8 elements
 
-
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <cuda_runtime.h>
 
-// Define the kernel (a function that runs in the GPU
+// Define the kernel (a function that runs in the GPU)
 // Parameters: Three pointers a, b and c. They contain the starting memory address of an array. Array elements are float.
-// a, b and c point to blocks of memory 'sliced' into float-sized slots. Every slot is an item on the array (a float)
+// a, b and c point to blocks of memory 'sliced' into float-sized slots. Every slot is an item on the array (a float).
 // In C/C++ a, b and c are "raw arrays" = blocks of memory accessed via pointers. 
-// In mathematics and computing, these "arrays" are vectors (1-dimension)
+// In mathematics and computing, these "arrays" are vectors (1-dimension). A matrix is 2-dimensional and tensors are 3-dimensional to n-dimensional.
 __global__ void vectorAdd(float *a, float *b, float *c)   
     {
     int i = threadIdx.x;          // threadIdx.x is the unique ID of each GPU worker (thread). i is an index so it is an int.
-    c[i] = a[i] + b[i];           // Sum items in a[i] and b[i] and store the result in c[i]
+    c[i] = a[i] + b[i];           // Store in c[i] the sum of items in a[i] and b[i]
     }
 
 

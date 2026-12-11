@@ -53,8 +53,8 @@ int main()
     cudaMemcpy(d_b, h_b, bytes, cudaMemcpyHostToDevice);
 
     // Run the kernel using 1 Block and 8 Threads
-    printf("\n%sRunning the kernel in the GPU%s\n", ANSI_yellow, ANSI_reset);
-    vectorAdd<<<1, 8>>>(d_a, d_b, d_c);
+    printf("\n%sRunning the kernel in the GPU, %d threads in parallel.%s\n", ANSI_yellow, n, ANSI_reset);
+    vectorAdd<<<1, n>>>(d_a, d_b, d_c);
 
     // Copy results back to host
     printf("%sCopy data back to host%s\n", ANSI_yellow, ANSI_reset);

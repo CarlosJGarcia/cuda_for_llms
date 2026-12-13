@@ -18,6 +18,17 @@ __global__ void vectorAdd_kernel(const float* a, const float* b, float* c, int n
     return;    
     }
 
+    
+// H2D -> Kernel -> D2H
+// --------------------
+// 1. Allocate memory on Host (RAM, malloc)
+// 2. Initialize data on the Host
+// 3. Allocate memory on the Device (VRAM, cudaMalloc)
+// 4. Copy data from Host to Device (cudaMemcpy)
+// 5. Launch the kernel on the Device (kernel<<<1, n>>>(params))
+// 6. Copy results from Device to Host (cudaMemcpy)
+// 7. Free all memory (free, cudaFree)
+
 
 int main()
     {

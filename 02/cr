@@ -6,5 +6,6 @@ if [ -z "$1" ]; then
     exit 1
 fi
 
+clear
 nvcc -arch=native $1.cu -o build/$1
 ./build/$1

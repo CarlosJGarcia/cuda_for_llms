@@ -21,11 +21,12 @@ int main()
     {
     // Set up variables and allocate host (CPU) memory (RAM) - use h_ prefix for host
     int n = 8;                             // Number of items on each vector
-    size_t bytes = n * sizeof(float);      // Number of bytes needed for each vector 
+    size_t bytes = n * sizeof(float);      // Number of bytes needed for each vector. size_t = unsigned int 
 
     const char *ANSI_yellow = "\033[93m";
     const char *ANSI_reset = "\033[0m";    
 
+    // Reserve host memory
     // nvcc compiles .cu files as C++ by default, so float *h = malloc(bytes) requires the (float *) casting -> float *h = (float *)malloc(bytes)
     printf("\n%sAllocating host memory%s\n", ANSI_yellow, ANSI_reset);
     float *h_a = (float*)malloc(bytes);
@@ -38,6 +39,17 @@ int main()
         h_a[i] = (float)i;
         h_b[i] = (float)(i * 2);
         }
+
+    // Show the vectors
+    printf("a = [");
+    for (int i = 0; i < n; ++i)            
+        printf("%f, ",h_a[i]);
+    printf("]\n");    
+    printf("b = [");
+    for (int i = 0; i < n; ++i)            
+        printf("%f, ",h_b[i]);
+    printf("]\n");    
+     
 
     // Declare device (GPU) pointers and allocate device memory (VRAM)
     float *d_a, *d_b, *d_c;
@@ -60,6 +72,12 @@ int main()
     printf("%sCopy data back to host%s\n", ANSI_yellow, ANSI_reset);
     cudaMemcpy(h_c, d_c, bytes, cudaMemcpyDeviceToHost);
 
+     // Show the result
+    printf("c = [");
+    for (int i = 0; i < n; ++i)            
+        printf("%f, ",h_c[i]);
+    printf("]\n");    
+    
     // Verification
     int success = 1;
     printf("%s\nCalculate in the CPU and compare. Result: %s", ANSI_yellow, ANSI_reset);

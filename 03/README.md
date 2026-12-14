@@ -14,9 +14,9 @@
     1. Allocate memory on Host (RAM, malloc)
     2. Initialize data on the Host
     3. Allocate memory on the Device (VRAM, cudaMalloc)
-    4. Copy data from Host to Device (cudaMemcpy)
+    4. Copy data from Host to Device (RAM -> VRAM, cudaMemcpy cudaMemcpyHostToDevice)
     5. Launch the kernel on the Device (kernel<<<1, n>>>(params))
-    6. Copy results from Device to Host (cudaMemcpy)
+    6. Copy results from Device to Host (VRAM -> RAM, cudaMemcpy cudaMemcpyDeviceToHost)
     7. Free all memory (free, cudaFree)
 
 

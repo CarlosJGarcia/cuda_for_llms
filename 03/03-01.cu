@@ -1,4 +1,4 @@
-// 1D vector addition
+// 1D vector addition. The CUDA hello, world.
 
 #include <cstdio>
 #include <cmath>
@@ -91,6 +91,12 @@ int main()
     cudaMalloc((void**)&d_c, bytes);
 
 
+    // 4. Copy data from Host to Device (cudaMemcpy cudaMemcpyHostToDevice)
+    printf("\n%s4. Copy data from Host to Device%s\n", ANSI_yellow, ANSI_reset);
+    cudaMemcpy(d_a, h_a, bytes, cudaMemcpyHostToDevice);
+    cudaMemcpy(d_b, h_b, bytes, cudaMemcpyHostToDevice);
+
+
     // 5.1. Launch the CPU version of the kernel on the Host
     // This loop is the CPU equivalent of the n threads, but sequential instead of parallel
     printf("\n%s5.1. Launch the CPU version of the kernel on the Host%s\n", ANSI_yellow, ANSI_reset);
@@ -105,6 +111,11 @@ int main()
     // 6. Copy results from Device to Host (cudaMemcpy)
     printf("\n%s6. Copy results from Device to Host%s\n", ANSI_yellow, ANSI_reset);
     cudaMemcpy(h_c, d_c, bytes, cudaMemcpyDeviceToHost);
+
+    printf("RAM (GPU compute) c = [");
+    for (int i = 0; i < n; ++i)            
+        printf("%f, ",h_c[i]);
+    printf("]\n");    
 
     printf("RAM (CPU compute) d = [");
     for (int i = 0; i < n; ++i)            

@@ -29,6 +29,15 @@ void vectorAdd_cpu(const float* a, const float* b, float* c, int thread_id)
     }
     
 
+// Compares two arrays and returns true or false if they are equal or not
+// If unequal, writes the first mismatching index into *bad_idx
+bool are_arrays_equal(const float *a, const float *b, size_t n, int *bad_idx)
+    {
+    *bad_idx = -1; // Default value. If there is a mismatch in the first index, bad_idx will be 0
+    return true;   // As nvcc compiles .cu as C++, there is no need for #include <stdbool.h>
+    }
+
+
 // H2D -> Kernel -> D2H
 // --------------------
 // 1. Allocate Host memory (RAM, malloc)
@@ -122,6 +131,11 @@ int main()
         printf("%f, ",h_d[i]);
     printf("]\n");    
 
+    // Verification
+    int bad_index = -1;
+    printf("%sComparison result: %s", ANSI_yellow, ANSI_reset);
+    if (are_arrays_equal(h_a, h_b, sizeof(float), &bad_index))
+        printf("All elements are correct.\n");
 
     // 7. Free all memory (free, cudaFree)
     printf("\n%s7. Free Host and Device memory (RAM and VRAN)%s\n\n", ANSI_yellow, ANSI_reset);

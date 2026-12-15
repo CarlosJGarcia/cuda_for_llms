@@ -134,8 +134,10 @@ int main()
     // Verification
     int bad_index = -1;
     printf("%sComparison result: %s", ANSI_yellow, ANSI_reset);
-    if (are_arrays_equal(h_a, h_b, n, &bad_index))
+    if (are_arrays_equal(h_d, h_c, n, &bad_index))
         printf("All elements are correct.\n");
+        else
+            printf("Error at index %d. Expected(CPU) %f, got(GPU) %f\n", bad_index, h_d[bad_index], h_c[bad_index]);
 
     // 7. Free all memory (free, cudaFree)
     printf("\n%s7. Free Host and Device memory (RAM and VRAN)%s\n\n", ANSI_yellow, ANSI_reset);

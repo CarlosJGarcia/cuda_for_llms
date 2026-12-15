@@ -43,18 +43,32 @@ __global__ void matrixAdd_kernel(const float* A, const float* B, float* C, int n
 
 int main()
     {
-    int num_cols = 500;
-    int num_rows = 1000;
+    // int num_cols = 500;
+    // int num_rows = 1000;
+    int num_cols = 2;
+    int num_rows = 3;
 
     // Define a 2D block with 16 × 16 = 256 threads
-    dim3 threadsPerBlock(16, 16);
+    // dim3 is a struct (x, y, z) where x, y and z are unsigned int
+    dim3 threadsPerBlock(16, 16);  // This is (16, 16, 1)
 
     // Calculate the blocks needed using ceiling division to cover all matrix elements
     dim3 blocksPerGrid((num_cols + threadsPerBlock.x - 1) / threadsPerBlock.x, (num_rows + threadsPerBlock.y - 1) / threadsPerBlock.y);
+    
+    // const char *ANSI_red    = "\033[91m";
+    const char *ANSI_reset  = "\033[0m";
+    const char *ANSI_yellow = "\033[93m";
+
+    printf("\n%s2D matrix addition CUDA%s\n\n", ANSI_yellow, ANSI_reset);
+    printf("Matrix dimensions: (%u x %u)\n", num_rows, num_cols);
+    printf("threadsPerBlock: (%u, %u, %u)\n", threadsPerBlock.x, threadsPerBlock.y, threadsPerBlock.z);    
+    printf("blocksPerGrid: (%u, %u, %u)\n\n", blocksPerGrid.x, blocksPerGrid.y, blocksPerGrid.z);    
 
     // Launch the kernel with a 2D grid and block configuration
     //matrixAdd_kernel<<<blocksPerGrid, threadsPerBlock>>>(d_A, d_B, d_C, num_rows, num_cols);
 
-    printf("\nTodo bien.\n\n");    
+    
+
+    return 0;
     return 0;    
     }

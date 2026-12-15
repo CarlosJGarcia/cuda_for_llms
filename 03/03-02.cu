@@ -41,12 +41,38 @@ __global__ void matrixAdd_kernel(const float* A, const float* B, float* C, int n
     }
 
 
+// H2D -> Kernel -> D2H
+// --------------------
+// 1. Allocate Host memory (RAM, malloc)
+// 2. Initialize data on the Host
+// 3. Allocate Device memory (VRAM, cudaMalloc)
+// 4. Copy data from Host to Device (cudaMemcpy)
+// 5. Launch the kernel on the Device (kernel<<<1, n>>>(params))
+// 6. Copy results from Device to Host (cudaMemcpy)
+// 7. Free all memory (free, cudaFree)
+
+
+// Kernel depvelopment
+// ----------------------
+// 1. Implement on CPU
+// 2. Implement on GPU
+// 3. Verify
+
+
 int main()
     {
+    // 1. Allocate Host memory (RAM, malloc) 
+    
+    // Number of items on each matrix
     // int num_cols = 500;
     // int num_rows = 1000;
     int num_cols = 2;
     int num_rows = 3;
+
+    // Number of bytes needed for each matrix with dimension (num_rows x num_cols). Items are of type float. size_t = unsigned int 
+    // Could be int num_elements = num_rows * num_cols, but size_t num_elements = static_cast<size_t>(num_rows) * num_cols; supports large numbers (millions)
+    size_t num_elements = static_cast<size_t>(num_rows) * num_cols; 
+    size_t bytes = num_elements * sizeof(float);                    
 
     // Define a 2D block with 16 × 16 = 256 threads
     // dim3 is a struct (x, y, z) where x, y and z are unsigned int
@@ -61,14 +87,32 @@ int main()
 
     printf("\n%s2D matrix addition CUDA%s\n\n", ANSI_yellow, ANSI_reset);
     printf("Matrix dimensions: (%u x %u)\n", num_rows, num_cols);
+    printf("Matrix num_elements: %d\n", num_elements)
+    print("Matrix array size %d bytes\n", bytes)
     printf("threadsPerBlock: (%u, %u, %u)\n", threadsPerBlock.x, threadsPerBlock.y, threadsPerBlock.z);    
     printf("blocksPerGrid: (%u, %u, %u)\n\n", blocksPerGrid.x, blocksPerGrid.y, blocksPerGrid.z);    
+
+       
+    size_t num_elements = static_cast<size_t>(num_rows) * num_cols; // 3 * 2 = 6 floats per matrix
+    size_t bytes = num_elements * sizeof(float);                    // 6 * 4 = 24 bytes per matrix
+
+
+    printf("\n%s1. Allocate Host memory (RAM)%s\n", ANSI_yellow, ANSI_reset);
+    float *h_a = static_cast<float*>(malloc(bytes));
+    float *h_b = static_cast<float*>(malloc(bytes));
+    float *h_c = static_cast<float*>(malloc(bytes));
+    float *h_d = static_cast<float*>(malloc(bytes));
+
+    
+
+    
+
 
     // Launch the kernel with a 2D grid and block configuration
     //matrixAdd_kernel<<<blocksPerGrid, threadsPerBlock>>>(d_A, d_B, d_C, num_rows, num_cols);
 
     
 
-    return 0;
+
     return 0;    
     }

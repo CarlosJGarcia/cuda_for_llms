@@ -86,23 +86,20 @@ int main()
     const char *ANSI_yellow = "\033[93m";
 
     printf("\n%s2D matrix addition CUDA%s\n\n", ANSI_yellow, ANSI_reset);
+    printf("%s1. Allocate Host memory (RAM)%s\n", ANSI_yellow, ANSI_reset);
     printf("Matrix dimensions: (%u x %u)\n", num_rows, num_cols);
-    printf("Matrix num_elements: %d\n", num_elements)
-    print("Matrix array size %d bytes\n", bytes)
+    printf("Matrix num_elements: %zu\n", num_elements);
+    printf("Matrix array size %zu bytes\n", bytes);
     printf("threadsPerBlock: (%u, %u, %u)\n", threadsPerBlock.x, threadsPerBlock.y, threadsPerBlock.z);    
-    printf("blocksPerGrid: (%u, %u, %u)\n\n", blocksPerGrid.x, blocksPerGrid.y, blocksPerGrid.z);    
-
+    printf("blocksPerGrid: (%u, %u, %u)\n", blocksPerGrid.x, blocksPerGrid.y, blocksPerGrid.z);    
        
-    size_t num_elements = static_cast<size_t>(num_rows) * num_cols; // 3 * 2 = 6 floats per matrix
-    size_t bytes = num_elements * sizeof(float);                    // 6 * 4 = 24 bytes per matrix
-
-
-    printf("\n%s1. Allocate Host memory (RAM)%s\n", ANSI_yellow, ANSI_reset);
     float *h_a = static_cast<float*>(malloc(bytes));
     float *h_b = static_cast<float*>(malloc(bytes));
     float *h_c = static_cast<float*>(malloc(bytes));
     float *h_d = static_cast<float*>(malloc(bytes));
 
+    // 2. Initialize data on the Host
+    printf("\n%s2. Initialize data on the Host%s\n", ANSI_yellow, ANSI_reset);
     
 
     
@@ -113,6 +110,6 @@ int main()
 
     
 
-
+    printf("\n");
     return 0;    
     }

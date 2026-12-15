@@ -99,8 +99,15 @@ int main()
     float *h_d = static_cast<float*>(malloc(bytes));
 
     // 2. Initialize data on the Host
+    // A (m x n) num_rows x num_cols
     printf("\n%s2. Initialize data on the Host%s\n", ANSI_yellow, ANSI_reset);
-    
+    for (int m = 0; m < num_rows; ++m)
+        {
+        for (int n = 0; n < num_cols; ++n)
+        printf("%d, %d\n",m, n);
+        //h_a[m, n] = (float)(m + n * 0.1);
+        //h_b[i] = powf((float)(m), (float)n);  // m^n
+        }
 
     
 

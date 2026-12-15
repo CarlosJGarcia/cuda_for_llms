@@ -31,10 +31,20 @@ void vectorAdd_cpu(const float* a, const float* b, float* c, int thread_id)
 
 // Compares two arrays and returns true or false if they are equal or not
 // If unequal, writes the first mismatching index into *bad_idx
-bool are_arrays_equal(const float *a, const float *b, int n, int *bad_idx)
+bool are_arrays_equal(const float *a, const float *b, int top, int *bad_idx)
     {
-    *bad_idx = -1; // Default value. If there is a mismatch in the first index, bad_idx will be 0
-    return true;   // As nvcc compiles .cu as C++, there is no need for #include <stdbool.h>
+    *bad_idx = -1;        // Default value. If there is a mismatch in the first index, bad_idx will be 0
+    bool is_equal = true; // As nvcc compiles .cu as C++, there is no need for #include <stdbool.h>
+    
+    for (int n = 0 ; n < top ; ++n)
+        if (a[n] != b[n])          // Fine for addition but Epsilon tolerance (fabsf(a[n] - b[n]) > 1e-5f) needs to be used for operations like dot product (producto escalar)
+            {
+            *bad_idx = n;
+            is_equal = false;
+            break;
+            }
+
+    return is_equal;
     }
 
 
@@ -62,8 +72,10 @@ int main()
     int n = 8, i = 0;                      // Number of items on each vector
     size_t bytes = n * sizeof(float);      // Number of bytes needed for each vector with n items of type float. size_t = unsigned int     
 
-    const char *ANSI_reset = "\033[0m";
+    const char *ANSI_red    = "\033[91m";
+    const char *ANSI_reset  = "\033[0m";
     const char *ANSI_yellow = "\033[93m";
+         
 
     printf("\n%s1D vector addition CUDA%s\n", ANSI_yellow, ANSI_reset);
     printf("\n%s1. Allocate Host memory (RAM)%s\n", ANSI_yellow, ANSI_reset);
@@ -137,10 +149,10 @@ int main()
     if (are_arrays_equal(h_d, h_c, n, &bad_index))
         printf("All elements are correct.\n");
         else
-            printf("Error at index %d. Expected(CPU) %f, got(GPU) %f\n", bad_index, h_d[bad_index], h_c[bad_index]);
+            printf("%sError at index %d. Expected(CPU) %f, got(GPU) %f%s\n", ANSI_red, bad_index, h_d[bad_index], h_c[bad_index], ANSI_reset);
 
     // 7. Free all memory (free, cudaFree)
-    printf("\n%s7. Free Host and Device memory (RAM and VRAN)%s\n\n", ANSI_yellow, ANSI_reset);
+    printf("\n%s7. Free Host and Device memory (RAM and VRAM)%s\n\n", ANSI_yellow, ANSI_reset);
     free(h_a);
     free(h_b);
     free(h_c);

@@ -8,7 +8,7 @@
 | 02-02.cu | GPU implementation of 3D tensor addition | |
 | 02-03.cu | GPU implementation of batch image processing | |
 | 02-04.cu | Scope of variable definition in CUDA / C++  | |
-| run_test.sh | Compiles, runs and tests vecadd.cu, scalevecadd.cu, 02-01.cu, 02-02.cu and 02-03.cu | |
+| run_test.sh | Compiles, runs and tests all .cu files in this folder | |
 
 ---
 ### Notes

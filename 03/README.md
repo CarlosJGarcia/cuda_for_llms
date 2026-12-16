@@ -1,9 +1,10 @@
 # Chapter 03 Tracker
 
 | File | Description | Notes |
-|---------|------------------|----------------|
+|---------|----------|-------|
 | 03-01.cu | 1D vector addition | The CUDA hello, world |
 | 03-02.cu | 2D matrix addition | |
+| 03-02.cu | Generates a .ptx from the CUDA kernel in a .cu | PTX is the ASM of CUDA and compiles to .cubin |
 
 
 ---

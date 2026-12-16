@@ -63,11 +63,13 @@ int main()
     {
     // 1. Allocate Host memory (RAM, malloc) 
     
+    int hd_idx = 0;
     // Number of items on each matrix
     // int num_cols = 500;
     // int num_rows = 1000;
-    int num_cols = 2;
-    int num_rows = 3;
+    int num_cols = 3;
+    int num_rows = 4;
+    
 
     // Number of bytes needed for each matrix with dimension (num_rows x num_cols). Items are of type float. size_t = unsigned int 
     // Could be int num_elements = num_rows * num_cols, but size_t num_elements = static_cast<size_t>(num_rows) * num_cols; supports large numbers (millions)
@@ -101,16 +103,25 @@ int main()
     // 2. Initialize data on the Host
     // A (m x n) num_rows x num_cols
     printf("\n%s2. Initialize data on the Host%s\n", ANSI_yellow, ANSI_reset);
+    
+    float a_value, b_value;
+    
     for (int m = 0; m < num_rows; ++m)
         {
         for (int n = 0; n < num_cols; ++n)
-        printf("%d, %d\n",m, n);
-        //h_a[m, n] = (float)(m + n * 0.1);
-        //h_b[i] = powf((float)(m), (float)n);  // m^n
-        }
+            {
+            hd_idx = (2 * m) + n;
+
+            a_value = (float)((n + m + 1) + ((n + 2) * 2.1));
+            b_value = powf((float)(m + 1), (float)n + 1) + ((n + 1) * (m + 1) * 0.1);  // m^n
+
+            printf("%d, %d (%d -> %f, %f)\n", m, n, hd_idx, a_value, b_value);
+            //h_a[m, n] = (float)(m + n * 0.1);
+            //h_b[i] = powf((float)(m), (float)n);  // m^n
+            } // n
+        } // m
 
     
-
 
     // Launch the kernel with a 2D grid and block configuration
     //matrixAdd_kernel<<<blocksPerGrid, threadsPerBlock>>>(d_A, d_B, d_C, num_rows, num_cols);

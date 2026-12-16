@@ -103,6 +103,31 @@ else
 fi
 
 
+# --- Test: 02-03 ---
+rm -f "build/02-03"
+test_02_03="FAIL"
+
+if ! nvcc -arch=native "02-03.cu" -o "build/02-03"; then
+    status=$?
+    echo "Compilation failed for '02-03.cu' (exit code $status)."
+else
+    output="$("./build/02-03")"
+    run_status=$?
+    printf '%s\n' "$output"
+
+    clean_output="$(printf '%s\n' "$output" | sed -E 's/\x1B\[[0-9;]*[mK]//g')"
+
+    if [ "$run_status" -eq 0 ] && printf '%s\n' "$clean_output" | grep -qF "Todo bien."; then
+        test_02_03="PASS"
+        echo "-------------------"
+        echo "Test result correct"
+    else
+        echo "---------------------------------------------"
+        echo "Test failed for vecadd (exit code $run_status)"
+    fi
+fi
+
+
 # --- Consolidated Results ---
 ansi_cyan='\033[96m'
 ansi_reset='\033[0m'
@@ -112,4 +137,5 @@ printf "=========================\n"
 printf "vecadd: %s\n" "$test_vecadd"
 printf "scalevecadd: %s\n" "$test_scalevecadd"
 printf "02-01: %s\n" "$test_02_01"
-printf "02-02: %s%b\n\n" "$test_02_02" "$ansi_reset"
+printf "02-02: %s\n" "$test_02_02"
+printf "02-03: %s%b\n\n" "$test_02_03" "$ansi_reset"

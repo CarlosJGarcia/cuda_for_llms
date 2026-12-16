@@ -66,8 +66,8 @@ int main()
     // Number of items on each matrix
     // int num_cols = 500;
     // int num_rows = 1000;
-    int num_cols = 3;
-    int num_rows = 4;
+    int num_cols = 2;
+    int num_rows = 3;
     
 
     // Number of bytes needed for each matrix with dimension (num_rows x num_cols). Items are of type float. size_t = unsigned int 
@@ -112,35 +112,50 @@ int main()
             {
             hd_idx = (2 * m) + n;
             a_value = (float)((n + m + 1) + ((n + 2) * 2.1));
-            b_value = powf((float)(m + 1), (float)n + 1) + ((n + 1) * (m + 1) * 0.1);  // m^n
+            b_value = powf((float)(m + 2), (float)(n + 2));
 
             h_a[hd_idx] = a_value;
             h_b[hd_idx] = b_value;
 
-            printf("%d, %d (%d -> %f, %f)\n", m, n, hd_idx, a_value, b_value);
+            //printf("%d, %d (%d -> %f, %f)\n", m, n, hd_idx, a_value, b_value);
             } // n
         } // m
 
-    printf("RAM (initialized) A = [");
+    printf("RAM (initialized)\n");
+    printf("A = [\n");
     for (int m = 0; m < num_rows; ++m)
-        {
+        {    
+        printf("[");
         for (int n = 0; n < num_cols; ++n)
             {
             hd_idx = (2 * m) + n;
-            printf("%f, " h_a[hd_idx]
+            printf("%f, ", h_a[hd_idx]);
             } // n
-            printf("]\n");    
+            printf("],\n");    
         } // m
-        printf("]]\n");    
+        printf("]\n\n");    
     
+    printf("RAM (initialized)\n");
+    printf("B = [\n");
+    for (int m = 0; m < num_rows; ++m)
+        {    
+        printf("[");
+        for (int n = 0; n < num_cols; ++n)
+            {
+            hd_idx = (2 * m) + n;
+            printf("%f, ", h_b[hd_idx]);
+            } // n
+            printf("],\n");    
+        } // m
+        printf("]\n");    
     
-    
-    
-    for (int i = 0; i < n; ++i)            
-        printf("%f, ",h_a[i]);
-    printf("]\n");    
-    
-
+ 
+    // 3. Allocate Device  memory (VRAM, cudaMalloc)
+    printf("\n%s3. Allocate Device memory (VRAM)%s\n", ANSI_yellow, ANSI_reset);
+    float *d_a, *d_b, *d_c;
+    cudaMalloc((void**)&d_a, bytes);
+    cudaMalloc((void**)&d_b, bytes);
+    cudaMalloc((void**)&d_c, bytes);
 
 
     // Launch the kernel with a 2D grid and block configuration

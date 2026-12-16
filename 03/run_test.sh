@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+
+# Treat any reference to an unset (uninitialized) variable as an error, print a message and exit
+set -u
+
+# --- Test: 03-01 ---
+rm -f "build/03-01"
+test_03_01="FAIL"
+
+if ! nvcc -arch=native "03-01.cu" -o "build/03-01"; then
+    status=$?
+    echo "Compilation failed for '03-01.cu' (exit code $status)."
+else
+    output="$("./build/03-01")"
+    run_status=$?
+    printf '%s\n' "$output"
+
+    clean_output="$(printf '%s\n' "$output" | sed -E 's/\x1B\[[0-9;]*[mK]//g')"
+
+    if [ "$run_status" -eq 0 ] && printf '%s\n' "$clean_output" | grep -qF "Comparison result: All elements are correct."; then
+        test_03_01="PASS"
+        echo "-------------------"
+        echo "Test result correct"
+    else
+        echo "---------------------------------------------"
+        echo "Test failed for 03-01 (exit code $run_status)"
+    fi
+fi
+
+# --- Consolidated Results ---
+ansi_cyan='\033[96m'
+ansi_reset='\033[0m'
+printf '\n%b=========================\n' "$ansi_cyan"
+printf "Consolidated Test Summary\n"
+printf "=========================\n"
+printf "03-01: $test_03_01%b\n\n" "$ansi_reset"
+
+

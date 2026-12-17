@@ -8,7 +8,7 @@
 In CUDA programming, you're always working with two separate computing environments that you must coordinate:
 - Host: The CPU and its associated system memory (RAM). This is where the main program runs and where you manage the application flow.
 - Device: The GPU and its dedicated video memory (VRAM). This is where the parallel magic happens.
-- VRAM: The hardware architecture was built to accelerate graphics, with thousands of simple cores for parallel processing. It is perfect for the massive, parallel computations required to train and run neural networks. So, the "Video" RAM became the workhorse for AI.
+- GPU and VRAM: The hardware architecture was built to accelerate graphics, with thousands of simple cores for parallel processing. It is perfect for the massive, parallel computations required to train and run neural networks. So, the "Video" RAM became the workhorse for AI.
 
 - nvcc: Nvidia CUDA Compiler
 - CUDA: Compute Unified Device Architecture

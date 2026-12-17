@@ -13,6 +13,7 @@ void transpose_cpu(const float* in, float* out, int num_rows, int num_cols)
             {
             // Reads from the (row, col) position and writes to the (col, row) position to transpose
             out[column * num_rows + row] = in[row *num_cols + column];
+            // printf("(%d, %d): Read %d -> Write %d\n", row, column, row *num_cols + column, column * num_rows + row);
             }
         }
     return;
@@ -115,7 +116,8 @@ int main()
     size_t num_elements = static_cast<size_t>(num_rows) * num_cols; 
     size_t bytes = num_elements * sizeof(float);    
 
-    dim3 threadsPerBlock(16, 16);                          // 16 × 16 thread blocks (256 threads total)
+    // 16 × 16 thread blocks (256 threads total)
+    dim3 threadsPerBlock(16, 16);                          
 
     // Calculates the grid dimensions using ceiling division2
     dim3 blocksPerGrid((num_cols + threadsPerBlock.x - 1) / threadsPerBlock.x, (num_rows + threadsPerBlock.y - 1) / threadsPerBlock.y);
@@ -146,6 +148,16 @@ int main()
     cudaMalloc((void**)&d_TG, bytes);
     
 
+    // 4. Copy data from Host to Device (cudaMemcpy)
+    printf("\n%s4. Copy data to Device from Host%s\n", ANSI_yellow, ANSI_reset);
+    cudaMemcpy(d_A, h_A, bytes, cudaMemcpyHostToDevice);
+    
+
+    // 5.1. Launch the CPU version of the kernel on the Host
+    // This loop is the CPU equivalent of the m x n threads, but sequential instead of parallel
+    printf("\n%s5.1. Launch the CPU version of the kernel on the Host%s\n", ANSI_yellow, ANSI_reset);
+    transpose_cpu(h_A, h_TC, num_rows, num_cols); 
+
     //Loops over the batch to transpose each image
     for (int batch = 0; batch < 100; ++batch) 
         { 
@@ -157,6 +169,9 @@ int main()
         transpose_kernel<<<blocksPerGrid, threadsPerBlock>>>(d_in, d_out, num_rows, num_cols);
         */
         }    
+
+    // 5.2. Launch the kernel on the Device (kernel<<<1, n>>>(params))    
+    transpose_kernel<<<blocksPerGrid, threadsPerBlock>>>(d_A, d_TG, num_rows, num_cols);
 
     // 7. Free all memory (free, cudaFree)
     printf("\n%s7. Free Host and Device memory (RAM and VRAM)%s\n\n", ANSI_yellow, ANSI_reset);

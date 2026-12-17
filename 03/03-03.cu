@@ -43,6 +43,26 @@ __global__ void transpose_kernel(const float* in, float* out, int num_rows, int 
     
 int main()
     {
+    int num_rows = 28;
+    int num_cols = 28;    
+
+    dim3 threadsPerBlock(16, 16);                          // 16 × 16 thread blocks (256 threads total)
+
+    // Calculates the grid dimensions using ceiling division2
+    dim3 blocksPerGrid((num_cols + threadsPerBlock.x - 1) / threadsPerBlock.x, (num_rows + threadsPerBlock.y - 1) / threadsPerBlock.y);
+
+    //Loops over the batch to transpose each image
+    for (int batch = 0; batch < 100; ++batch) 
+        { 
+        /*
+        float* d_in = device_input + batch * 28 * 28;      // Pointer arithmetic to access each image in the batch
+        float* d_out = device_output + batch * 28 * 28;
+
+        // Launches the kernel for the current image in the batch    
+        transpose_kernel<<<blocksPerGrid, threadsPerBlock>>>(d_in, d_out, num_rows, num_cols);
+        */
+        }    
+
     printf("\nTodo bien.\n\n");
 
     return 0;

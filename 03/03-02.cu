@@ -196,24 +196,7 @@ int main()
     // This loop is the CPU equivalent of the m x n threads, but sequential instead of parallel
     printf("\n%s5.1. Launch the CPU version of the kernel on the Host%s\n", ANSI_yellow, ANSI_reset);
     matrixAdd_cpu(h_A, h_B, h_D, num_rows, num_cols); 
-    /*
-    for (int m = 0; m < num_rows; ++m)
-        {
-        for (int n = 0; n < num_cols; ++n)
-            {
-            hd_idx = (2 * m) + n;
-            
-            printf("Running thread %d (%d, %d)\n", hd_idx, m, n);
-            } // n
-        } // m
-    */
-
-    /*
-    for (i = 0; i < n; ++i)
-        vectorAdd_cpu(h_a, h_b, h_d, i);    
-    */    
-
-
+ 
 
     // 5.2. Launch the kernel on the Device (kernel<<<1, n>>>(params))
     printf("\n%s5.2. Run the kernel in the Device (GPU), %d threads in parallel.%s\n", ANSI_yellow, (num_rows * num_cols), ANSI_reset);

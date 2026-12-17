@@ -1,5 +1,7 @@
 // 2D matrix transposition
+#include <cmath>
 #include <cstdio>
+
 
 // CPU implementation of matrix transposition
 void transpose_cpu(const float* in, float* out, int num_rows, int num_cols) 
@@ -40,16 +42,109 @@ __global__ void transpose_kernel(const float* in, float* out, int num_rows, int 
     return;    
     }
 
+
+void print_info(int rows, int cols, size_t bytes, dim3 threadsPerBlock, dim3 blocksPerGrid)
+    {
+    size_t num_elements = static_cast<size_t>(rows) * cols; 
+
+    printf("Matrix A dimensions: (%u x %u)\n", rows, cols);
+    printf("Matrix T dimensions: (%u x %u)\n", cols, rows);
+    printf("Matrix num_elements: %zu\n", num_elements);
+    printf("Matrix array size %zu bytes\n", bytes);
+    printf("threadsPerBlock: (%u, %u, %u)\n", threadsPerBlock.x, threadsPerBlock.y, threadsPerBlock.z);    
+    printf("blocksPerGrid: (%u, %u, %u)\n", blocksPerGrid.x, blocksPerGrid.y, blocksPerGrid.z);         
+
+    return;     
+    }
+
+// Populates an array and prints the corresponding 2D Matrix
+void initialize2d(float *h_ptr, int rows, int cols)
+    {
+    int hd_idx = 0;
+    for (int m = 0; m < rows; ++m)
+        {
+        for (int n = 0; n < cols; ++n)
+            {
+            hd_idx = (cols * m) + n;
+            h_ptr[hd_idx] = (float)((n + m + 1) + ((n + 2) * 2.1)) + powf((float)(m + 2), (float)(n + 2));
+            } // n
+        } // m
+
+    printf("RAM (initialized)\n");
+    printf("A = [\n");
+    for (int m = 0; m < rows; ++m)
+        {    
+        printf("[");
+        for (int n = 0; n < cols; ++n)
+            {
+            hd_idx = (2 * m) + n;
+            printf("%f, ", h_ptr[hd_idx]);
+            } // n
+            printf("],\n");    
+        } // m
+        printf("]\n");        
+    return;    
+    }
     
+// H2D -> Kernel -> D2H
+// --------------------
+// 1. Allocate Host memory (RAM, malloc)
+// 2. Initialize data on the Host
+// 3. Allocate Device memory (VRAM, cudaMalloc)
+// 4. Copy data from Host to Device (cudaMemcpy)
+// 5. Launch the kernel on the Device (kernel<<<1, n>>>(params))
+// 6. Copy results from Device to Host (cudaMemcpy)
+// 7. Free all memory (free, cudaFree)
+
+
+// Kernel depvelopment
+// ----------------------
+// 1. Implement on CPU
+// 2. Implement on GPU
+// 3. Verify
+
+
 int main()
     {
-    int num_rows = 28;
-    int num_cols = 28;    
+    // int num_rows = 28;
+    // int num_cols = 28;    
+    int num_rows = 3;
+    int num_cols = 2;    
+
+    // Number of bytes needed for each matrix with dimension (num_rows x num_cols). Items are of type float. size_t = unsigned int 
+    size_t num_elements = static_cast<size_t>(num_rows) * num_cols; 
+    size_t bytes = num_elements * sizeof(float);    
 
     dim3 threadsPerBlock(16, 16);                          // 16 × 16 thread blocks (256 threads total)
 
     // Calculates the grid dimensions using ceiling division2
     dim3 blocksPerGrid((num_cols + threadsPerBlock.x - 1) / threadsPerBlock.x, (num_rows + threadsPerBlock.y - 1) / threadsPerBlock.y);
+
+    // const char *ANSI_red    = "\033[91m";
+    const char *ANSI_reset  = "\033[0m";
+    const char *ANSI_yellow = "\033[93m";
+
+    // 1. Allocate Host memory (RAM, malloc) 
+    printf("\n%s2D matrix transposition CUDA%s\n\n", ANSI_yellow, ANSI_reset);
+    printf("%s1. Allocate Host memory (RAM)%s\n", ANSI_yellow, ANSI_reset);
+    print_info(num_rows, num_cols, bytes, threadsPerBlock, blocksPerGrid);
+    float *h_A = static_cast<float*>(malloc(bytes));
+    float *h_TG = static_cast<float*>(malloc(bytes));
+    float *h_TC = static_cast<float*>(malloc(bytes));
+    
+
+    // 2. Initialize data on the Host
+    // A (m x n) num_rows x num_cols
+    printf("\n%s2. Initialize data on the Host%s\n", ANSI_yellow, ANSI_reset);
+    initialize2d(h_A, num_rows, num_cols);
+    
+  
+    // 3. Allocate Device  memory (VRAM, cudaMalloc)
+    printf("\n%s3. Allocate Device memory (VRAM)%s\n", ANSI_yellow, ANSI_reset);
+    float *d_A, *d_TG;
+    cudaMalloc((void**)&d_A, bytes);
+    cudaMalloc((void**)&d_TG, bytes);
+    
 
     //Loops over the batch to transpose each image
     for (int batch = 0; batch < 100; ++batch) 
@@ -63,7 +158,13 @@ int main()
         */
         }    
 
-    printf("\nTodo bien.\n\n");
+    // 7. Free all memory (free, cudaFree)
+    printf("\n%s7. Free Host and Device memory (RAM and VRAM)%s\n\n", ANSI_yellow, ANSI_reset);
+    free(h_A);
+    free(h_TG);
+    free(h_TC);
+    cudaFree(d_A);
+    cudaFree(d_TG);
 
     return 0;
     }

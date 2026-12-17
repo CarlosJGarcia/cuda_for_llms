@@ -42,21 +42,28 @@ __global__ void matrixAdd_kernel(const float* A, const float* B, float* C, int n
     }
 
 
-// Compares two arrays and returns true or false if they are equal or not
+// Compares two arrays 2D and returns true or false if they are equal or not
 // If unequal, writes the first mismatching index into *bad_idx
-bool are_arrays_equal(const float *a, const float *b, int top, int *bad_idx)
+bool are_arrays_equal(const float *a, const float *b, int num_rows, int num_cols, int *bad_idx)
     {
-    *bad_idx = -1;        // Default value. If there is a mismatch in the first index, bad_idx will be 0
-    bool is_equal = true; // As nvcc compiles .cu as C++, there is no need for #include <stdbool.h>
+    int idx = 0;
+    *bad_idx = -1;                         // Default value. If there is a mismatch in the first index, bad_idx will be 0
+    bool is_equal = true;                  // As nvcc compiles .cu as C++, there is no need for #include <stdbool.h>
     
-    for (int n = 0 ; n < top ; ++n)
-        if (a[n] != b[n])          // Fine for addition but Epsilon tolerance (fabsf(a[n] - b[n]) > 1e-5f) needs to be used for operations like dot product (producto escalar)
+    for (int m = 0; m < num_rows; ++m)
+        {    
+        for (int n = 0; n < num_cols; ++n)
             {
-            *bad_idx = n;
-            is_equal = false;
-            break;
-            }
-
+            idx = (num_cols * m) + n;    
+            if (a[idx] != b[idx])          // Fine for addition but Epsilon tolerance (fabsf(a[idx] - b[idx]) > 1e-5f) needs to be used for operations like dot product (producto escalar)
+                {
+                *bad_idx = idx;
+                is_equal = false;
+                return is_equal;          // Break won't exit the for/for nesting so return here is the only option that avoids complexity
+                }
+            } // n
+        } // m
+    
     return is_equal;
     }
 
@@ -102,7 +109,7 @@ int main()
     // Calculate the blocks needed using ceiling division to cover all matrix elements
     dim3 blocksPerGrid((num_cols + threadsPerBlock.x - 1) / threadsPerBlock.x, (num_rows + threadsPerBlock.y - 1) / threadsPerBlock.y);
     
-    // const char *ANSI_red    = "\033[91m";
+    const char *ANSI_red    = "\033[91m";
     const char *ANSI_reset  = "\033[0m";
     const char *ANSI_yellow = "\033[93m";
 
@@ -250,10 +257,10 @@ int main()
     // Verification
     int bad_index = -1;
     printf("%sComparison result: %s", ANSI_yellow, ANSI_reset);
-    if (are_arrays_equal(h_D, h_C, n, &bad_index))
+    if (are_arrays_equal(h_D, h_C, num_rows, num_cols, &bad_index))
         printf("All elements are correct.\n");
         else
-            printf("%sError at index %d. Expected(CPU) %f, got(GPU) %f%s\n", ANSI_red, bad_index, h_d[bad_index], h_c[bad_index], ANSI_reset);
+            printf("%sError at index %d. Expected(CPU) %f, got(GPU) %f%s\n", ANSI_red, bad_index, h_D[bad_index], h_C[bad_index], ANSI_reset);
 
 
     // 7. Free all memory (free, cudaFree)

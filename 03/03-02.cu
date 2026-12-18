@@ -1,6 +1,7 @@
 // 2D matrix addition
 
 #include <cstdio>
+#include "utils.h"
 
 // CPU implementation of 2D matrix addition
 void matrixAdd_cpu(const float* A, const float* B, float* C, int num_rows, int num_cols) 
@@ -44,6 +45,7 @@ __global__ void matrixAdd_kernel(const float* A, const float* B, float* C, int n
 
 // Compares two arrays 2D and returns true or false if they are equal or not
 // If unequal, writes the first mismatching index into *bad_idx
+/*
 bool are_arrays_equal(const float *a, const float *b, int num_rows, int num_cols, int *bad_idx)
     {
     int idx = 0;
@@ -66,7 +68,7 @@ bool are_arrays_equal(const float *a, const float *b, int num_rows, int num_cols
     
     return is_equal;
     }
-
+*/
 
 // H2D -> Kernel -> D2H
 // --------------------
@@ -138,7 +140,7 @@ int main()
         {
         for (int n = 0; n < num_cols; ++n)
             {
-            hd_idx = (2 * m) + n;
+            hd_idx = (num_cols * m) + n;
             a_value = (float)((n + m + 1) + ((n + 2) * 2.1));
             b_value = powf((float)(m + 2), (float)(n + 2));
 
@@ -156,7 +158,7 @@ int main()
         printf("[");
         for (int n = 0; n < num_cols; ++n)
             {
-            hd_idx = (2 * m) + n;
+            hd_idx = (num_cols * m) + n;
             printf("%f, ", h_A[hd_idx]);
             } // n
             printf("],\n");    
@@ -170,7 +172,7 @@ int main()
         printf("[");
         for (int n = 0; n < num_cols; ++n)
             {
-            hd_idx = (2 * m) + n;
+            hd_idx = (num_cols * m) + n;
             printf("%f, ", h_B[hd_idx]);
             } // n
             printf("],\n");    
@@ -216,7 +218,7 @@ int main()
         printf("[");
         for (int n = 0; n < num_cols; ++n)
             {
-            hd_idx = (2 * m) + n;
+            hd_idx = (num_cols * m) + n;
             printf("%f, ", h_C[hd_idx]);
             } // n
             printf("],\n");    
@@ -230,7 +232,7 @@ int main()
         printf("[");
         for (int n = 0; n < num_cols; ++n)
             {
-            hd_idx = (2 * m) + n;
+            hd_idx = (num_cols * m) + n;
             printf("%f, ", h_D[hd_idx]);
             } // n
             printf("],\n");    
@@ -240,7 +242,7 @@ int main()
     // Verification
     int bad_index = -1;
     printf("%sComparison result: %s", ANSI_yellow, ANSI_reset);
-    if (are_arrays_equal(h_D, h_C, num_rows, num_cols, &bad_index))
+    if (are_arrays_equal_2d(h_D, h_C, num_rows, num_cols, &bad_index))
         printf("All elements are correct.\n");
         else
             printf("%sError at index %d. Expected(CPU) %f, got(GPU) %f%s\n", ANSI_red, bad_index, h_D[bad_index], h_C[bad_index], ANSI_reset);

@@ -2,6 +2,7 @@
 
 #include <cstdio>
 #include <cmath>
+#include "utils.h"
 
 // 1D vector addition kernel
 __global__ void vectorAdd_kernel(const float* a, const float* b, float* c, int num_elements) 
@@ -31,6 +32,7 @@ void vectorAdd_cpu(const float* a, const float* b, float* c, int thread_id)
 
 // Compares two arrays and returns true or false if they are equal or not
 // If unequal, writes the first mismatching index into *bad_idx
+/*
 bool are_arrays_equal(const float *a, const float *b, int top, int *bad_idx)
     {
     *bad_idx = -1;        // Default value. If there is a mismatch in the first index, bad_idx will be 0
@@ -46,7 +48,7 @@ bool are_arrays_equal(const float *a, const float *b, int top, int *bad_idx)
 
     return is_equal;
     }
-
+*/
 
 // H2D -> Kernel -> D2H
 // --------------------
@@ -146,7 +148,7 @@ int main()
     // Verification
     int bad_index = -1;
     printf("%sComparison result: %s", ANSI_yellow, ANSI_reset);
-    if (are_arrays_equal(h_d, h_c, n, &bad_index))
+    if (are_arrays_equal_1d(h_d, h_c, n, &bad_index))
         printf("All elements are correct.\n");
         else
             printf("%sError at index %d. Expected(CPU) %f, got(GPU) %f%s\n", ANSI_red, bad_index, h_d[bad_index], h_c[bad_index], ANSI_reset);

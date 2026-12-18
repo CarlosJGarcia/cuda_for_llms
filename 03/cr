@@ -1,5 +1,5 @@
-# ./cr filename - compile filename.cu to the build folder and run it
 #!/usr/bin/env bash
+# ./cr filename - compile filename.cu to the build folder and run it
 
 if [ -z "$1" ]; then
     echo "Usage: ./cr <filename>"

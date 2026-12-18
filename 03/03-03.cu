@@ -1,6 +1,7 @@
 // 2D matrix transposition
 #include <cmath>
 #include <cstdio>
+#include "utils.h"
 
 
 // CPU implementation of matrix transposition
@@ -99,6 +100,7 @@ void initialize2d(float *h_ptr, int rows, int cols)
     
 // Compares two arrays 2D and returns true or false if they are equal or not
 // If unequal, writes the first mismatching index into *bad_idx
+/*
 bool are_arrays_equal(const float *a, const float *b, int num_rows, int num_cols, int *bad_idx)
     {
     int idx = 0;
@@ -121,7 +123,7 @@ bool are_arrays_equal(const float *a, const float *b, int num_rows, int num_cols
     
     return is_equal;
     }
-   
+*/   
 
 // H2D -> Kernel -> D2H
 // --------------------
@@ -222,7 +224,7 @@ int main()
     // Verification
     int bad_index = -1;
     printf("%sComparison result: %s", ANSI_yellow, ANSI_reset);
-    if (are_arrays_equal(h_TG, h_TC, num_rows, num_cols, &bad_index))
+    if (are_arrays_equal_2d(h_TG, h_TC, num_rows, num_cols, &bad_index))
         printf("All elements are correct.\n");
         else
             printf("%sError at index %d. Expected(CPU) %f, got(GPU) %f%s\n", ANSI_red, bad_index, h_TG[bad_index], h_TC[bad_index], ANSI_reset);

@@ -7,6 +7,7 @@
 | 03-03.cu | 2D matrix transposition | |
 | 03-04.cu | 2D matrix multiplication | GEMM |
 | 03-05.cu | 2D matrix normalization | Softmax |
+| utils.h | Shared utility functions | |
 | ptx.sh | Generates a .ptx from the CUDA kernel in a .cu | PTX is the ASM of CUDA and compiles to .cubin |
 | run_test.sh | Compiles, runs and tests all .cu files in this folder | |
 

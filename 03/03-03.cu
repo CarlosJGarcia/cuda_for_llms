@@ -58,6 +58,28 @@ void print_info(int rows, int cols, size_t bytes, dim3 threadsPerBlock, dim3 blo
     return;     
     }
 
+
+// Displays a  2D Matrix
+void display2d(float *h_ptr, int rows, int cols, const char* text, const char* name)
+    {
+    int hd_idx = 0;
+    printf("RAM (%s)\n", text);
+    printf("%s = [\n", name);
+    for (int m = 0; m < rows; ++m)
+        {    
+        printf("[");
+        for (int n = 0; n < cols; ++n)
+            {
+            hd_idx = (cols * m) + n;
+            printf("%f, ", h_ptr[hd_idx]);
+            } // n
+            printf("],\n");    
+        } // m
+        printf("]\n");        
+    return;    
+    }
+
+
 // Populates an array and prints the corresponding 2D Matrix
 void initialize2d(float *h_ptr, int rows, int cols)
     {
@@ -69,24 +91,38 @@ void initialize2d(float *h_ptr, int rows, int cols)
             hd_idx = (cols * m) + n;
             h_ptr[hd_idx] = (float)((n + m + 1) + ((n + 2) * 2.1)) + powf((float)(m + 2), (float)(n + 2));
             } // n
-        } // m
-
-    printf("RAM (initialized)\n");
-    printf("A = [\n");
-    for (int m = 0; m < rows; ++m)
-        {    
-        printf("[");
-        for (int n = 0; n < cols; ++n)
-            {
-            hd_idx = (2 * m) + n;
-            printf("%f, ", h_ptr[hd_idx]);
-            } // n
-            printf("],\n");    
-        } // m
-        printf("]\n");        
+        } // m    
+    display2d(h_ptr, rows, cols, "initialized", "A");
     return;    
     }
+ 
     
+// Compares two arrays 2D and returns true or false if they are equal or not
+// If unequal, writes the first mismatching index into *bad_idx
+bool are_arrays_equal(const float *a, const float *b, int num_rows, int num_cols, int *bad_idx)
+    {
+    int idx = 0;
+    *bad_idx = -1;                         // Default value. If there is a mismatch in the first index, bad_idx will be 0
+    bool is_equal = true;                  // As nvcc compiles .cu as C++, there is no need for #include <stdbool.h>
+    
+    for (int m = 0; m < num_rows; ++m)
+        {    
+        for (int n = 0; n < num_cols; ++n)
+            {
+            idx = (num_cols * m) + n;    
+            if (a[idx] != b[idx])          // Fine for addition but Epsilon tolerance (fabsf(a[idx] - b[idx]) > 1e-5f) needs to be used for operations like dot product (producto escalar)
+                {
+                *bad_idx = idx;
+                is_equal = false;
+                return is_equal;          // Break won't exit the for/for nesting so return here is the only option that avoids complexity
+                }
+            } // n
+        } // m
+    
+    return is_equal;
+    }
+   
+
 // H2D -> Kernel -> D2H
 // --------------------
 // 1. Allocate Host memory (RAM, malloc)
@@ -172,6 +208,25 @@ int main()
 
     // 5.2. Launch the kernel on the Device (kernel<<<1, n>>>(params))    
     transpose_kernel<<<blocksPerGrid, threadsPerBlock>>>(d_A, d_TG, num_rows, num_cols);
+
+
+    // 6. Copy results from Device to Host (cudaMemcpy)
+    printf("\n%s6. Copy results to Host from Device%s\n", ANSI_yellow, ANSI_reset);
+    cudaMemcpy(h_TG, d_TG, bytes, cudaMemcpyDeviceToHost);
+
+    // Display - after trasposing cols are rows and rows are cols
+    display2d(h_TG, num_cols, num_rows, "GPU compute", "TG");
+    display2d(h_TC, num_cols, num_rows, "CPU compute", "TC"); 
+
+    // Verification
+    /*
+     int bad_index = -1;
+    printf("%sComparison result: %s", ANSI_yellow, ANSI_reset);
+    if (are_arrays_equal(h_D, h_C, num_rows, num_cols, &bad_index))
+        printf("All elements are correct.\n");
+        else
+            printf("%sError at index %d. Expected(CPU) %f, got(GPU) %f%s\n", ANSI_red, bad_index, h_D[bad_index], h_C[bad_index], ANSI_reset);
+    */
 
     // 7. Free all memory (free, cudaFree)
     printf("\n%s7. Free Host and Device memory (RAM and VRAM)%s\n\n", ANSI_yellow, ANSI_reset);

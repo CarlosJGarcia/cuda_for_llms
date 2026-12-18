@@ -192,6 +192,21 @@ int main(void)
     initialize2dA(h_A, M_rows, K_shared_dim);
     initialize2dB(h_B, K_shared_dim, N_cols);
 
+
+    // 3. Allocate Device  memory (VRAM, cudaMalloc)
+    printf("%s3. Allocate Device memory (VRAM)%s\n", ANSI_yellow, ANSI_reset);
+    float *d_A, *d_B, *d_C;
+    cudaMalloc((void**)&d_A, A_bytes);
+    cudaMalloc((void**)&d_B, B_bytes);
+    cudaMalloc((void**)&d_C, C_bytes);
+
+
+    // 4. Copy data from Host to Device (cudaMemcpy)
+    printf("\n%s4. Copy data to Device from Host%s\n", ANSI_yellow, ANSI_reset);
+    cudaMemcpy(d_A, h_A, A_bytes, cudaMemcpyHostToDevice);
+    cudaMemcpy(d_B, h_B, B_bytes, cudaMemcpyHostToDevice);
+
+    
     // Launches the kernel to compute C = A × B
     //gemm_kernel<<<blocksPerGrid, threadsPerBlock>>>(d_A, d_B, d_C, M_rows, N_cols, K_shared_dim);
     
@@ -202,8 +217,9 @@ int main(void)
     free(h_B);
     free(h_C_CPU);
     free(h_C_GPU);
-    //cudaFree(d_A);
-    //cudaFree(d_TG);
+    cudaFree(d_A);
+    cudaFree(d_B);
+    cudaFree(d_C);
 
     return 0;    
     }

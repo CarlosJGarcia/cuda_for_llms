@@ -45,7 +45,8 @@ __global__ void matmul_kernel(const float* A, const float* B, float* C, int M_ro
             // Multiplies the corresponding elements from A’s row and B’s column
             sum += A[row * K_shared_dim + k_idx] * B[k_idx * N_cols + column];
             }
-        C[row * N_cols + column] = sum; #5
+        // Writes the computed dot product to output matrix C
+        C[row * N_cols + column] = sum;
         }
     return;    
     }
@@ -58,11 +59,12 @@ int main()
     // 16 × 16 thread blocks for the output matrix
     dim3 threadsPerBlock(16, 16);
     
-    Sizes the grid to cover the entire output matrix (M × N)
+    // Sizes the grid to cover the entire output matrix (M × N)
     dim3 blocksPerGrid((N_cols + threadsPerBlock.x - 1) / threadsPerBlock.x, (M_rows + threadsPerBlock.y - 1) / threadsPerBlock.y);
 
     // Launches the kernel to compute C = A × B
     //gemm_kernel<<<blocksPerGrid, threadsPerBlock>>>(d_A, d_B, d_C, M_rows, N_cols, K_shared_dim);
     
+    printf("\nTodo bien.\n\n");
     return 0;    
     }

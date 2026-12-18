@@ -52,7 +52,7 @@ __global__ void matmul_kernel(const float* A, const float* B, float* C, int M_ro
     }
 
 
-int main()
+int main(void)
     {
     int M_rows = 512, N_cols = 512, K_shared_dim = 256;
 

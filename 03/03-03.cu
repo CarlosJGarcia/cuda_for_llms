@@ -75,7 +75,7 @@ void display2d(float *h_ptr, int rows, int cols, const char* text, const char* n
             } // n
             printf("],\n");    
         } // m
-        printf("]\n");        
+        printf("]\n\n");        
     return;    
     }
 
@@ -158,7 +158,7 @@ int main()
     // Calculates the grid dimensions using ceiling division2
     dim3 blocksPerGrid((num_cols + threadsPerBlock.x - 1) / threadsPerBlock.x, (num_rows + threadsPerBlock.y - 1) / threadsPerBlock.y);
 
-    // const char *ANSI_red    = "\033[91m";
+    const char *ANSI_red    = "\033[91m";
     const char *ANSI_reset  = "\033[0m";
     const char *ANSI_yellow = "\033[93m";
 
@@ -178,7 +178,7 @@ int main()
     
   
     // 3. Allocate Device  memory (VRAM, cudaMalloc)
-    printf("\n%s3. Allocate Device memory (VRAM)%s\n", ANSI_yellow, ANSI_reset);
+    printf("%s3. Allocate Device memory (VRAM)%s\n", ANSI_yellow, ANSI_reset);
     float *d_A, *d_TG;
     cudaMalloc((void**)&d_A, bytes);
     cudaMalloc((void**)&d_TG, bytes);
@@ -206,7 +206,8 @@ int main()
         */
         }    
 
-    // 5.2. Launch the kernel on the Device (kernel<<<1, n>>>(params))    
+    // 5.2. Launch the kernel on the Device (kernel<<<1, n>>>(params))
+    printf("\n%s5.2. Run the kernel in the Device (GPU), %d threads in parallel.%s\n", ANSI_yellow, (num_rows * num_cols), ANSI_reset);    
     transpose_kernel<<<blocksPerGrid, threadsPerBlock>>>(d_A, d_TG, num_rows, num_cols);
 
 
@@ -219,14 +220,12 @@ int main()
     display2d(h_TC, num_cols, num_rows, "CPU compute", "TC"); 
 
     // Verification
-    /*
-     int bad_index = -1;
+    int bad_index = -1;
     printf("%sComparison result: %s", ANSI_yellow, ANSI_reset);
-    if (are_arrays_equal(h_D, h_C, num_rows, num_cols, &bad_index))
+    if (are_arrays_equal(h_TG, h_TC, num_rows, num_cols, &bad_index))
         printf("All elements are correct.\n");
         else
-            printf("%sError at index %d. Expected(CPU) %f, got(GPU) %f%s\n", ANSI_red, bad_index, h_D[bad_index], h_C[bad_index], ANSI_reset);
-    */
+            printf("%sError at index %d. Expected(CPU) %f, got(GPU) %f%s\n", ANSI_red, bad_index, h_TG[bad_index], h_TC[bad_index], ANSI_reset);
 
     // 7. Free all memory (free, cudaFree)
     printf("\n%s7. Free Host and Device memory (RAM and VRAM)%s\n\n", ANSI_yellow, ANSI_reset);

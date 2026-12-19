@@ -218,6 +218,15 @@ int main(void)
     matmul_kernel<<<blocksPerGrid, threadsPerBlock>>>(d_A, d_B, d_C, M_rows, N_cols, K_shared_dim);
     
 
+    // 6. Copy results from Device to Host (cudaMemcpy)
+    printf("\n%s6. Copy results to Host from Device%s\n", ANSI_yellow, ANSI_reset);
+    cudaMemcpy(h_C_GPU, d_C, C_bytes, cudaMemcpyDeviceToHost);
+
+    // Display - after trasposing cols are rows and rows are cols
+    display2d(h_C_GPU, M_rows, N_cols, "GPU compute", "C_GPU");
+    display2d(h_C_CPU, M_rows, N_cols, "CPU compute", "C_CPU"); 
+
+
     // 7. Free all memory (free, cudaFree)
     printf("\n%s7. Free Host and Device memory (RAM and VRAM)%s\n\n", ANSI_yellow, ANSI_reset);
     free(h_A);

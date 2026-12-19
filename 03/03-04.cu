@@ -207,8 +207,15 @@ int main(void)
     cudaMemcpy(d_B, h_B, B_bytes, cudaMemcpyHostToDevice);
 
     
-    // Launches the kernel to compute C = A × B
-    //gemm_kernel<<<blocksPerGrid, threadsPerBlock>>>(d_A, d_B, d_C, M_rows, N_cols, K_shared_dim);
+    // 5.1. Launch the CPU version of the kernel on the Host
+    // This loop is the CPU equivalent of the m x n threads, but sequential instead of parallel
+    printf("\n%s5.1. Launch the CPU version of the kernel on the Host%s\n", ANSI_yellow, ANSI_reset);
+    matmul_cpu(h_A, h_B, h_C_CPU, M_rows, N_cols, K_shared_dim);
+
+
+    // 5.2. Launch the kernel on the Device to compute C = A × B
+    printf("\n%s5.2. Run the kernel in the Device (GPU), %u threads launched of which %zu active.%s\n", ANSI_yellow, blocksPerGrid.x * blocksPerGrid.y * threadsPerBlock.x * threadsPerBlock.y, C_num_elements, ANSI_reset);
+    matmul_kernel<<<blocksPerGrid, threadsPerBlock>>>(d_A, d_B, d_C, M_rows, N_cols, K_shared_dim);
     
 
     // 7. Free all memory (free, cudaFree)

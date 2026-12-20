@@ -7,6 +7,8 @@
 | 03-03.cu | 2D matrix transposition | |
 | 03-04.cu | 2D matrix multiplication | GEMM |
 | 03-05.cu | 2D matrix normalization | Softmax |
+| minmax.cu | 1D vector minmax normalization | |
+| softmax.cu | 1D vector softmax normalization | |
 | utils.h | Shared utility functions | |
 | ptx.sh | Generates a .ptx from the CUDA kernel in a .cu | PTX is the ASM of CUDA and compiles to .cubin |
 | run_test.sh | Compiles, runs and tests all .cu files in this folder | |
@@ -47,4 +49,11 @@
     3. Verify
 
 
+- Normalization
 
+Normalization: Modify the values in a dataset so they are in a common scale (ofen a range), allowing to be compared fairly
+Min-Max normalization: Rescales all values linearly to the [0, 1] range, keeping their exact relative distances
+Softmax normalization: Transforms all values into probabilities in the (0, 1) range so that their sum is 1. Does not keep their linear distances.
+
+Normalization is used in statistics and machine learning when working with values on different scales. For example age [0, 100] and salary [0, 10,000,000]. 
+Usually we normalize both datasets to a standard scale like [0, 1].

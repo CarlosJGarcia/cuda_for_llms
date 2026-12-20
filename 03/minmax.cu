@@ -1,4 +1,4 @@
-// 03-07: Min-Max Normalization on GPU
+// Min-Max Normalization on GPU
 
 #include <cstdio>
 #include <cstdlib>

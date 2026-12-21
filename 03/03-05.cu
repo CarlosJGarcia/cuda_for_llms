@@ -5,6 +5,58 @@
 #include <cmath>
 #include <cstdio>
 
+void print_info(int rows, int cols, size_t bytes, dim3 threadsPerBlock, dim3 blocksPerGrid)
+    {
+    size_t num_elements = static_cast<size_t>(rows) * cols; 
+
+    printf("Matrix dimensions: (%u x %u)\n", rows, cols);
+    printf("Matrix num_elements: %zu\n", num_elements);
+    printf("Matrix array size %zu bytes\n", bytes);
+    printf("threadsPerBlock: (%u, %u, %u)\n", threadsPerBlock.x, threadsPerBlock.y, threadsPerBlock.z);    
+    printf("blocksPerGrid: (%u, %u, %u)\n", blocksPerGrid.x, blocksPerGrid.y, blocksPerGrid.z);         
+
+    return;     
+    }
+
+
+// Displays a  2D Matrix
+void display2d(float *h_ptr, int rows, int cols, const char* text, const char* name)
+    {
+    int hd_idx = 0;
+    printf("RAM (%s)\n", text);
+    printf("%s = [\n", name);
+    for (int m = 0; m < rows; ++m)
+        {    
+        printf("[");
+        for (int n = 0; n < cols; ++n)
+            {
+            hd_idx = (cols * m) + n;
+            printf("%f, ", h_ptr[hd_idx]);
+            } // n
+            printf("],\n");    
+        } // m
+        printf("]\n\n");        
+    return;    
+    }
+
+
+// Populates an array and prints the corresponding 2D Matrix
+void initialize2d(float *h_ptr, int rows, int cols)
+    {
+    int hd_idx = 0;
+    for (int m = 0; m < rows; ++m)
+        {
+        for (int n = 0; n < cols; ++n)
+            {
+            hd_idx = (cols * m) + n;
+            h_ptr[hd_idx] = (float)((n + m + 1) + ((n + 2) * 2.1)) + powf((float)(m + 2), (float)(n + 2));
+            } // n
+        } // m    
+    display2d(h_ptr, rows, cols, "initialized", "A");
+    return;    
+    }    
+
+
 // CPU implementation of the softmax function
 void softmax_cpu(const float* in, float* out, int num_rows, int num_cols) 
     {
@@ -68,18 +120,79 @@ int num_rows, int num_cols)
     }
 
 
+// H2D -> Kernel -> D2H
+// --------------------
+// 1. Allocate Host memory (RAM, malloc)
+// 2. Initialize data on the Host
+// 3. Allocate Device memory (VRAM, cudaMalloc)
+// 4. Copy data from Host to Device (cudaMemcpy)
+// 5. Launch the kernel on the Device (kernel<<<1, n>>>(params))
+// 6. Copy results from Device to Host (cudaMemcpy)
+// 7. Free all memory (free, cudaFree)
+
+
+// Kernel depvelopment
+// ----------------------
+// 1. Implement on CPU
+// 2. Implement on GPU
+// 3. Verify
+
+
 int main(void)
     {
-    int num_rows = 128, num_cols = 1000;
+    // int num_rows = 128
+    // int num_cols = 1000;
+    int num_rows = 3;
+    int num_cols = 2;    
 
-    // 16 × 16 thread blocks (one thread per output element)
+    // Number of bytes needed for each matrix with dimension (num_rows x num_cols). Items are of type float. size_t = unsigned int 
+    size_t num_elements = static_cast<size_t>(num_rows) * num_cols; 
+    size_t bytes = num_elements * sizeof(float);
+
+    // 16 × 16 thread blocks (256 threads total, one thread per output element)
     dim3 threadsPerBlock(16, 16);
     
-    // The grid covers the entire input/output matrix.
+    // Calculates the grid dimensions using ceiling division2. The grid covers the entire input/output matrix.
     dim3 blocksPerGrid((num_cols + threadsPerBlock.x - 1) / threadsPerBlock.x, (num_rows + threadsPerBlock.y - 1) / threadsPerBlock.y);
+
+    // const char *ANSI_red    = "\033[91m";   
+    const char *ANSI_reset  = "\033[0m";
+    const char *ANSI_yellow = "\033[93m";
+
+
+    // 1. Allocate Host memory (RAM, malloc) 
+    printf("\n%s2D matrix normalization (Softmax) CUDA%s\n\n", ANSI_yellow, ANSI_reset);
+    printf("%s1. Allocate Host memory (RAM)%s\n", ANSI_yellow, ANSI_reset);
+    print_info(num_rows, num_cols, bytes, threadsPerBlock, blocksPerGrid);
+    float *h_A = static_cast<float*>(malloc(bytes));
+    float *h_NG = static_cast<float*>(malloc(bytes));
+    float *h_NC = static_cast<float*>(malloc(bytes));
+
+
+    // 2. Initialize data on the Host
+    // A (m x n) num_rows x num_cols
+    printf("\n%s2. Initialize data on the Host%s\n", ANSI_yellow, ANSI_reset);
+    initialize2d(h_A, num_rows, num_cols);
+
+
+    // 3. Allocate Device  memory (VRAM, cudaMalloc)
+    printf("%s3. Allocate Device memory (VRAM)%s\n", ANSI_yellow, ANSI_reset);
+    float *d_A, *d_N;
+    cudaMalloc((void**)&d_A, bytes);
+    cudaMalloc((void**)&d_N, bytes);    
+
 
     // Launches the naive softmax kernel (each thread computes one output)
     // softmax_naive_kernel<<<blocksPerGrid, threadsPerBlock>>>(d_in, d_out, num_rows, num_cols);
     
+
+    // 7. Free all memory (free, cudaFree)
+    printf("\n%s7. Free Host and Device memory (RAM and VRAM)%s\n\n", ANSI_yellow, ANSI_reset);
+    free(h_A);
+    free(h_NG);
+    free(h_NC);
+    cudaFree(d_A);
+    cudaFree(d_N);
+
     return 0;
     }

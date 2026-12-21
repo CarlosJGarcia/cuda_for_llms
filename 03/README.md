@@ -21,8 +21,8 @@
 |---------|-|-------------|-------|------|
 | 3.1.2 | Kernel 1 | Transpose | | 03-03.cu |
 | 3.2.1 | Kernel 2 | Matrix Multiplication (GEMM) | NN training and inference | 03-04.cu |
-| 3.2.2 | Kernel 3 | Softmax | | |
-| 3.3.1 | Kernel 4 | 1D Convolution | Signals and sequences | |
+| 3.2.2 | Kernel 3 | Softmax | | 03-05.cu |
+| 3.3.1 | Kernel 4 | 1D Convolution | Time series, sequences and signals | 03-06.cu |
 | 3.3.2 | Kernel 5 | 2D Convolution | Computer vision| |
 | 3.3.3 | Kernel 6 | 2D Max pooling | Feature detection | | 
 

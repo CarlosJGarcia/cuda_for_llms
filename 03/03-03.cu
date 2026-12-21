@@ -58,44 +58,6 @@ void print_info(int rows, int cols, size_t bytes, dim3 threadsPerBlock, dim3 blo
 
     return;     
     }
-
-
-// Displays a  2D Matrix
-void display2d(float *h_ptr, int rows, int cols, const char* text, const char* name)
-    {
-    int hd_idx = 0;
-    printf("RAM (%s)\n", text);
-    printf("%s = [\n", name);
-    for (int m = 0; m < rows; ++m)
-        {    
-        printf("[");
-        for (int n = 0; n < cols; ++n)
-            {
-            hd_idx = (cols * m) + n;
-            printf("%f, ", h_ptr[hd_idx]);
-            } // n
-            printf("],\n");    
-        } // m
-        printf("]\n\n");        
-    return;    
-    }
-
-
-// Populates an array and prints the corresponding 2D Matrix
-void initialize2d(float *h_ptr, int rows, int cols)
-    {
-    int hd_idx = 0;
-    for (int m = 0; m < rows; ++m)
-        {
-        for (int n = 0; n < cols; ++n)
-            {
-            hd_idx = (cols * m) + n;
-            h_ptr[hd_idx] = (float)((n + m + 1) + ((n + 2) * 2.1)) + powf((float)(m + 2), (float)(n + 2));
-            } // n
-        } // m    
-    display2d(h_ptr, rows, cols, "initialized", "A");
-    return;    
-    }
  
     
 // Compares two arrays 2D and returns true or false if they are equal or not

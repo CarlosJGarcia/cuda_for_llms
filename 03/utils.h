@@ -17,7 +17,7 @@ bool isclose(float a, float b)
     return fabsf(a - b) <= (ATOL + RTOL * fabsf(b));
     }
 
-    
+
 // ---------------------------------------------------------------------------
 // 1D array comparison
 // Used by: 03-01.cu (vector addition)
@@ -74,4 +74,42 @@ bool are_arrays_equal_2d(const float *a, const float *b, int num_rows, int num_c
         } // m
     
     return is_equal;
+    }
+
+
+// Displays a 2D Matrix
+void display2d(float *h_ptr, int rows, int cols, const char* text, const char* name)
+    {
+    int hd_idx = 0;
+    printf("RAM (%s)\n", text);
+    printf("%s = [\n", name);
+    for (int m = 0; m < rows; ++m)
+        {    
+        printf("[");
+        for (int n = 0; n < cols; ++n)
+            {
+            hd_idx = (cols * m) + n;
+            printf("%f, ", h_ptr[hd_idx]);
+            } // n
+            printf("],\n");    
+        } // m
+        printf("]\n\n");        
+    return;    
+    }
+
+    
+// Populates an array and prints the corresponding 2D Matrix
+void initialize2d(float *h_ptr, int rows, int cols)
+    {
+    int hd_idx = 0;
+    for (int m = 0; m < rows; ++m)
+        {
+        for (int n = 0; n < cols; ++n)
+            {
+            hd_idx = (cols * m) + n;
+            h_ptr[hd_idx] = (float)((n + m + 1) + ((n + 2) * 2.1)) + powf((float)(m + 2), (float)(n + 2));
+            } // n
+        } // m    
+    display2d(h_ptr, rows, cols, "initialized", "A");
+    return;    
     }

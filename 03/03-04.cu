@@ -57,27 +57,6 @@ __global__ void matmul_kernel(const float* A, const float* B, float* C, int M_ro
     }
 
 
-// Displays a 2D Matrix
-void display2d(float *h_ptr, int rows, int cols, const char* text, const char* name)
-    {
-    int hd_idx = 0;
-    printf("RAM (%s)\n", text);
-    printf("%s = [\n", name);
-    for (int m = 0; m < rows; ++m)
-        {    
-        printf("[");
-        for (int n = 0; n < cols; ++n)
-            {
-            hd_idx = (cols * m) + n;
-            printf("%f, ", h_ptr[hd_idx]);
-            } // n
-            printf("],\n");    
-        } // m
-        printf("]\n\n");        
-    return;    
-    }
-
-
 // Populates an array and prints the corresponding 2D Matrix
 void initialize2dA(float *h_ptr, int rows, int cols)
     {

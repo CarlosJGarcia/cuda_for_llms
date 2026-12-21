@@ -4,6 +4,7 @@
 
 #include <cmath>
 #include <cstdio>
+#include "utils.h"
 
 void print_info(int rows, int cols, size_t bytes, dim3 threadsPerBlock, dim3 blocksPerGrid)
     {
@@ -155,7 +156,7 @@ int main(void)
     // Calculates the grid dimensions using ceiling division2. The grid covers the entire input/output matrix.
     dim3 blocksPerGrid((num_cols + threadsPerBlock.x - 1) / threadsPerBlock.x, (num_rows + threadsPerBlock.y - 1) / threadsPerBlock.y);
 
-    // const char *ANSI_red    = "\033[91m";   
+    const char *ANSI_red    = "\033[91m";   
     const char *ANSI_reset  = "\033[0m";
     const char *ANSI_yellow = "\033[93m";
 
@@ -182,9 +183,35 @@ int main(void)
     cudaMalloc((void**)&d_N, bytes);    
 
 
-    // Launches the naive softmax kernel (each thread computes one output)
-    // softmax_naive_kernel<<<blocksPerGrid, threadsPerBlock>>>(d_in, d_out, num_rows, num_cols);
+    // 4. Copy data from Host to Device (cudaMemcpy)
+    printf("\n%s4. Copy data to Device from Host%s\n", ANSI_yellow, ANSI_reset);
+    cudaMemcpy(d_A, h_A, bytes, cudaMemcpyHostToDevice);
+
+
+    // 5.1. Launch the CPU version of the kernel on the Host
+    printf("\n%s5.1. Launch the CPU version of the kernel on the Host%s\n", ANSI_yellow, ANSI_reset);
+    softmax_cpu(h_A, h_NC, num_rows, num_cols); 
+
+    // 5.2. Launch the kernel on the Device (kernel<<<1, n>>>(params))
+    printf("\n%s5.2. Run the kernel in the Device (GPU), %d threads in parallel.%s\n", ANSI_yellow, (num_rows * num_cols), ANSI_reset);    
+    softmax_naive_kernel<<<blocksPerGrid, threadsPerBlock>>>(d_A, d_N, num_rows, num_cols);
     
+
+    // 6. Copy results from Device to Host (cudaMemcpy)
+    printf("\n%s6. Copy results to Host from Device%s\n", ANSI_yellow, ANSI_reset);
+    cudaMemcpy(h_NG, d_N, bytes, cudaMemcpyDeviceToHost);
+
+    // Display - after trasposing cols are rows and rows are cols
+    display2d(h_NG, num_cols, num_rows, "GPU compute", "TG");
+    display2d(h_NC, num_cols, num_rows, "CPU compute", "TC"); 
+
+    // Verification
+    int bad_index = -1;
+    printf("%sComparison result: %s", ANSI_yellow, ANSI_reset);
+    if (are_arrays_equal_2d(h_NG, h_NC, num_rows, num_cols, &bad_index))
+        printf("All elements are correct.\n");
+        else
+            printf("%sError at index %d. Expected(CPU) %f, got(GPU) %f%s\n", ANSI_red, bad_index, h_NG[bad_index], h_NC[bad_index], ANSI_reset);
 
     // 7. Free all memory (free, cudaFree)
     printf("\n%s7. Free Host and Device memory (RAM and VRAM)%s\n\n", ANSI_yellow, ANSI_reset);

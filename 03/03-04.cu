@@ -1,13 +1,19 @@
 // 2D matrix multiplication (GEMM)
 
+// Calculate C = A x B (GEMM, GEneral Matrix Multiplication)
+// A is (m × k)
+// B is (k × n)
+// C is (m × n)
+
 #include <cmath>
 #include <cstdio>
+#include "utils.h"
 
 
 // In the book, this function is named gemm_cpu()
 void matmul_cpu(const float* A, const float* B, float* C, int M_rows, int N_cols, int K_shared_dim)
     {
-    // The outer loops iterate over the output matrix C dimensions
+    // The outer loops iterate over the dimensions of the output matrix C (m x n)
     for (int row = 0; row < M_rows; ++row) 
         {
         for (int column = 0; column < N_cols; ++column) 
@@ -112,9 +118,9 @@ void print_info(int M_rows, int K, int N_cols, size_t A_bytes, size_t B_bytes, s
     size_t num_elements_B = static_cast<size_t>(K) * N_cols;
     size_t num_elements_C = static_cast<size_t>(M_rows) * N_cols;   
 
-    printf("Matrix A dimensions: (%u x %u), %zu elements, array size %zu\n", M_rows, K, num_elements_A, A_bytes);
-    printf("Matrix B dimensions: (%u x %u), %zu elements, array size %zu\n", K, N_cols, num_elements_B, B_bytes);
-    printf("Matrix C dimensions: (%u x %u), %zu elements, array size %zu\n", M_rows, N_cols, num_elements_C, C_bytes);
+    printf("Matrix A: dimensions (%u x %u), %zu elements, array size %zu\n", M_rows, K, num_elements_A, A_bytes);
+    printf("Matrix B: dimensions (%u x %u), %zu elements, array size %zu\n", K, N_cols, num_elements_B, B_bytes);
+    printf("Matrix C: dimensions (%u x %u), %zu elements, array size %zu\n", M_rows, N_cols, num_elements_C, C_bytes);
     printf("threadsPerBlock: (%u, %u, %u)\n", threadsPerBlock.x, threadsPerBlock.y, threadsPerBlock.z);    
     printf("blocksPerGrid: (%u, %u, %u)\n", blocksPerGrid.x, blocksPerGrid.y, blocksPerGrid.z);         
 
@@ -141,12 +147,7 @@ void print_info(int M_rows, int K, int N_cols, size_t A_bytes, size_t B_bytes, s
 
 
 int main(void)
-    {
-    // Calculate C = A x B (GEMM, GEneral Matrix Multiplication)
-    // A is (M × K)
-    // B is (K × N)
-    // C is M × N.    
-    
+    {    
     // Example C = A x B with A (3x2), B (2x3), C (3x3)
     int M_rows = 3;
     int N_cols = 4;
@@ -171,7 +172,7 @@ int main(void)
     // Sizes the grid to cover the entire output matrix (M × N)
     dim3 blocksPerGrid((N_cols + threadsPerBlock.x - 1) / threadsPerBlock.x, (M_rows + threadsPerBlock.y - 1) / threadsPerBlock.y);
 
-    // const char *ANSI_red    = "\033[91m";
+    const char *ANSI_red    = "\033[91m";
     const char *ANSI_reset  = "\033[0m";
     const char *ANSI_yellow = "\033[93m";
 
@@ -225,6 +226,14 @@ int main(void)
     // Display - after trasposing cols are rows and rows are cols
     display2d(h_C_GPU, M_rows, N_cols, "GPU compute", "C_GPU");
     display2d(h_C_CPU, M_rows, N_cols, "CPU compute", "C_CPU"); 
+
+    // Verification
+    int bad_index = -1;
+    printf("%sComparison result: %s", ANSI_yellow, ANSI_reset);
+    if (are_arrays_equal_2d(h_C_GPU, h_C_CPU, M_rows, N_cols, &bad_index))
+        printf("All elements are correct.\n");
+        else
+            printf("%sError at index %d. Expected(CPU) %f, got(GPU) %f%s\n", ANSI_red, bad_index, h_C_GPU[bad_index], h_C_CPU[bad_index], ANSI_reset);
 
 
     // 7. Free all memory (free, cudaFree)

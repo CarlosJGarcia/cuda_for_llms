@@ -5,6 +5,18 @@
 // Include this header in any .cu file that needs common helpers.
 
 
+// Equivalent to numpy.isclose(a, b) with fixed tolerances
+// Otherwise we get many cases in which the CPU calculates 322.861969 and the GPU 322.862000, different numbers by 0.000031
+bool isclose(float a, float b)
+    {
+    float RTOL = 1e-5f;
+    float ATOL = 1e-6f;
+
+    if (isnan(a) || isnan(b)) return false;
+    if (isinf(a) || isinf(b)) return a == b;
+    return fabsf(a - b) <= (ATOL + RTOL * fabsf(b));
+    }
+
 // ---------------------------------------------------------------------------
 // 1D array comparison
 // Used by: 03-01.cu (vector addition)
@@ -17,7 +29,10 @@ bool are_arrays_equal_1d(const float *a, const float *b, int top, int *bad_idx)
     bool is_equal = true; // As nvcc compiles .cu as C++, there is no need for #include <stdbool.h>
     
     for (int n = 0 ; n < top ; ++n)
-        if (a[n] != b[n])          // Fine for addition but Epsilon tolerance (fabsf(a[n] - b[n]) > 1e-5f) needs to be used for operations like dot product (producto escalar)
+        // Instead of (a[n] != b[n]) I use !isclose(a[n], b[bn])
+        // != is fine for addition
+        // But for operations like dot product (producto escalar) we need Epsilon tolerance (fabsf(a[n] - b[n]) > 1e-5f)
+        if (!isclose(a[n],b[n]))          
             {
             *bad_idx = n;
             is_equal = false;
@@ -45,7 +60,10 @@ bool are_arrays_equal_2d(const float *a, const float *b, int num_rows, int num_c
         for (int n = 0; n < num_cols; ++n)
             {
             idx = (num_cols * m) + n;    
-            if (a[idx] != b[idx])          // Fine for addition but Epsilon tolerance (fabsf(a[idx] - b[idx]) > 1e-5f) needs to be used for operations like dot product (producto escalar)
+            // Instead of (a[n] != b[n]) I use !isclose(a[n], b[bn])
+            // != is fine for addition
+            // But for operations like dot product (producto escalar) we need Epsilon tolerance (fabsf(a[n] - b[n]) > 1e-5f)
+            if (!isclose(a[n],b[n]))   
                 {
                 *bad_idx = idx;
                 is_equal = false;

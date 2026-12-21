@@ -1,8 +1,8 @@
+// Shared utility functions for the CUDA example applications.
+// Include this header (.h) in any .cu file that needs common helpers.
+
 #pragma once
 #include <stdbool.h>
-
-// Shared utility functions for the CUDA example applications.
-// Include this header in any .cu file that needs common helpers.
 
 
 // Equivalent to numpy.isclose(a, b) with fixed tolerances
@@ -17,6 +17,7 @@ bool isclose(float a, float b)
     return fabsf(a - b) <= (ATOL + RTOL * fabsf(b));
     }
 
+    
 // ---------------------------------------------------------------------------
 // 1D array comparison
 // Used by: 03-01.cu (vector addition)

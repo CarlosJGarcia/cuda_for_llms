@@ -1,6 +1,5 @@
-// 2D matrix multiplication (GEMM)
-
-// Calculate C = A x B (GEMM, GEneral Matrix Multiplication)
+// 2D matrix multiplication (GEMM, GEneral Matrix Multiplication)
+// Calculate C = A x B 
 // A is (m × k)
 // B is (k × n)
 // C is (m × n)
@@ -58,7 +57,7 @@ __global__ void matmul_kernel(const float* A, const float* B, float* C, int M_ro
     }
 
 
-// Displays a  2D Matrix
+// Displays a 2D Matrix
 void display2d(float *h_ptr, int rows, int cols, const char* text, const char* name)
     {
     int hd_idx = 0;

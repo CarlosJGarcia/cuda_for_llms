@@ -30,26 +30,6 @@ void vectorAdd_cpu(const float* a, const float* b, float* c, int thread_id)
     }
     
 
-// Compares two arrays and returns true or false if they are equal or not
-// If unequal, writes the first mismatching index into *bad_idx
-/*
-bool are_arrays_equal(const float *a, const float *b, int top, int *bad_idx)
-    {
-    *bad_idx = -1;        // Default value. If there is a mismatch in the first index, bad_idx will be 0
-    bool is_equal = true; // As nvcc compiles .cu as C++, there is no need for #include <stdbool.h>
-    
-    for (int n = 0 ; n < top ; ++n)
-        if (a[n] != b[n])          // Fine for addition but Epsilon tolerance (fabsf(a[n] - b[n]) > 1e-5f) needs to be used for operations like dot product (producto escalar)
-            {
-            *bad_idx = n;
-            is_equal = false;
-            break;
-            }
-
-    return is_equal;
-    }
-*/
-
 // H2D -> Kernel -> D2H
 // --------------------
 // 1. Allocate Host memory (RAM, malloc)

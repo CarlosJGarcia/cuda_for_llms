@@ -7,6 +7,7 @@
 | 03-03.cu | 2D matrix transposition | |
 | 03-04.cu | 2D matrix multiplication | GEMM |
 | 03-05.cu | 2D matrix normalization | Softmax |
+| 03-06.cu | 1D vector convolution | |
 | minmax.cu | 1D vector minmax normalization | |
 | softmax.cu | 1D vector softmax normalization | |
 | utils.h | Shared utility functions | |

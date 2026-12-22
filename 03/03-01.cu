@@ -41,7 +41,7 @@ void vectorAdd_cpu(const float* a, const float* b, float* c, int thread_id)
 // 7. Free all memory (free, cudaFree)
 
 
-// Kernel depvelopment
+// Kernel development
 // ----------------------
 // 1. Implement on CPU
 // 2. Implement on GPU

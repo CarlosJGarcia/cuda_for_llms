@@ -8,6 +8,7 @@
 | 03-04.cu | 2D matrix multiplication | GEMM |
 | 03-05.cu | 2D matrix normalization | Softmax |
 | 03-06.cu | 1D vector convolution | |
+| 03-07.cu | 2D matrix convolution | CNN |
 | minmax.cu | 1D vector minmax normalization | |
 | softmax.cu | 1D vector softmax normalization | |
 | utils.h | Shared utility functions | |
@@ -57,3 +58,8 @@ Softmax normalization: Transforms all values into probabilities in the (0, 1) ra
 
 Normalization is used in statistics and machine learning when working with values on different scales. For example age [0, 100] and salary [0, 10,000,000]. 
 Usually we normalize both datasets to a standard scale like [0, 1].
+
+
+- Convolution
+
+Convolution is used in CNN (Convolutional Neural Networks) to detect features (edges, corners and textures) in images

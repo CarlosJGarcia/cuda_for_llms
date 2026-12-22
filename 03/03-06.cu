@@ -85,12 +85,51 @@ void print_info(int in, int out, int mask, dim3 threadsPerBlock, dim3 blocksPerG
     }
 
 
+// Displays a 1D Vector
+void display1d(float *ptr, int items, const char* text, const char* name)
+    {
+    printf("RAM (%s)\n", text);
+    printf("%s = [", name);
+    for (int n = 0; n < items; ++n)
+        {
+        printf("%f, ", ptr[n]);
+        }
+    printf("]\n\n");        
+    return;    
+    }
+
+
+#define MOVING   0
+#define RANDOM   1
+#define IDENTITY 2
+
+
+// Populates a vector and prints the corresponding 1D Vector
+void initialize1d(float *ptr, int items, const char* name, int mode)
+    {
+    for (int n = 0; n < items; ++n)
+        {    
+        ptr[n] = (float)((n+ 1) + ((n + 2) * 2.1)) + powf((float)(n), (float)(n + 2));
+        }
+    display1d(ptr, items, "initialized", name);
+    return;    
+    }
+
 
 int main(void)
     {
-    int input_size = 100000; // 100.000
-    int kernel_size = 32;
+    //int input_size = 100000; // 100.000
+    //int kernel_size = 32;
+    int input_size = 10;
+    int kernel_size = 3;
     int output_size = input_size - kernel_size + 1;
+
+
+
+    // Number of bytes needed for each vector. Items are of type float. size_t = unsigned int 
+    // Actually as there is no padding, the output vector requires a few bytes less than the input vector but for simplicity I reserve the same amount of memory for both
+    size_t bytes_vector = input_size * sizeof(float);    
+    size_t bytes_mask = kernel_size * sizeof(float);    
 
     // Uses 256 threads per block for the 1D layout
     dim3 threadsPerBlock(256);
@@ -107,13 +146,27 @@ int main(void)
     printf("\n%s1D vector convolution CUDA%s\n\n", ANSI_yellow, ANSI_reset);
     printf("%s1. Allocate Host memory (RAM)%s\n", ANSI_yellow, ANSI_reset);
     print_info(input_size, output_size, kernel_size, threadsPerBlock, blocksPerGrid);
-    // float *h_A = static_cast<float*>(malloc(bytes));
-    // float *h_NG = static_cast<float*>(malloc(bytes));
-    // float *h_NC = static_cast<float*>(malloc(bytes));
+    float *h_I = static_cast<float*>(malloc(bytes_vector));
+    float *h_O = static_cast<float*>(malloc(bytes_vector));
+    float *h_M = static_cast<float*>(malloc(bytes_mask));
+
+
+    // 2. Initialize data on the Host
+    // A (m x n) num_rows x num_cols
+    printf("\n%s2. Initialize data on the Host%s\n", ANSI_yellow, ANSI_reset);
+    initialize1d(h_I, input_size, "I", RANDOM);
+    initialize1d(h_M, kernel_size, "M", RANDOM);    
 
     // Launches the kernel with the 1D grid
     // conv1d_kernel<<<blocksPerGrid, threadsPerBlock>>>(d_in, d_out, d_kernel, input_size, kernel_size);
     
-    printf("\n");
+      // 7. Free all memory (free, cudaFree)
+    printf("\n%s7. Free Host and Device memory (RAM and VRAM)%s\n\n", ANSI_yellow, ANSI_reset);
+    free(h_I);
+    free(h_O);
+    free(h_M);
+    // cudaFree(d_A);
+    //cudaFree(d_N);
+    
     return 0;
     }

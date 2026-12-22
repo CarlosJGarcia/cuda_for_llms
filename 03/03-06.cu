@@ -124,8 +124,6 @@ int main(void)
     int kernel_size = 3;
     int output_size = input_size - kernel_size + 1;
 
-
-
     // Number of bytes needed for each vector. Items are of type float. size_t = unsigned int 
     // Actually as there is no padding, the output vector requires a few bytes less than the input vector but for simplicity I reserve the same amount of memory for both
     size_t bytes_vector = input_size * sizeof(float);    
@@ -157,6 +155,20 @@ int main(void)
     initialize1d(h_I, input_size, "I", RANDOM);
     initialize1d(h_M, kernel_size, "M", RANDOM);    
 
+
+    // 3. Allocate Device  memory (VRAM, cudaMalloc)
+    printf("%s3. Allocate Device memory (VRAM)%s\n", ANSI_yellow, ANSI_reset);
+    float *d_I, *d_O, *d_M;
+    cudaMalloc((void**)&d_I, bytes_vector);
+    cudaMalloc((void**)&d_O, bytes_vector);
+    cudaMalloc((void**)&d_M, bytes_mask);
+
+
+    // 4. Copy data from Host to Device (cudaMemcpy)
+    printf("\n%s4. Copy data to Device from Host%s\n", ANSI_yellow, ANSI_reset);
+    cudaMemcpy(d_I, h_I, bytes_vector, cudaMemcpyHostToDevice);
+    cudaMemcpy(d_M, h_M, bytes_mask, cudaMemcpyHostToDevice);
+
     // Launches the kernel with the 1D grid
     // conv1d_kernel<<<blocksPerGrid, threadsPerBlock>>>(d_in, d_out, d_kernel, input_size, kernel_size);
     
@@ -165,8 +177,9 @@ int main(void)
     free(h_I);
     free(h_O);
     free(h_M);
-    // cudaFree(d_A);
-    //cudaFree(d_N);
+    cudaFree(d_I);
+    cudaFree(d_O);
+    cudaFree(d_M);
     
     return 0;
     }

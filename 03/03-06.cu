@@ -2,6 +2,7 @@
 // kernel (also called filter or mask) is the vector ( matrix, in 2D) that slides across the input data
 
 #include<cstdio>
+#include <clocale>
 
 
 // CPU implementation of 1D convolution
@@ -70,12 +71,14 @@ __global__ void conv1d_kernel(const float* in, float* out, const float* kernel, 
 
 void print_info(int in, int out, int mask, dim3 threadsPerBlock, dim3 blocksPerGrid)
     {
-    //size_t num_elements = static_cast<size_t>(rows) * cols; 
+    // Enables thousands separator
+    setlocale(LC_NUMERIC, "en_US.UTF-8"); 
 
-    printf("Input vector: %u items\n", in);
-    printf("Output vector : %u items\n", out);
-    printf("Kernel (filter, mask) vector: %u items\n", mask);
-     printf("threadsPerBlock: (%u, %u, %u)\n", threadsPerBlock.x, threadsPerBlock.y, threadsPerBlock.z);    
+    printf("Convolution without padding\n\n");
+    printf("Input vector lenght: %'u items\n", in);
+    printf("Kernel (filter, mask) length: %u items\n", mask);
+    printf("Output vector lenght: %'u items\n", out);
+    printf("threadsPerBlock: (%u, %u, %u)\n", threadsPerBlock.x, threadsPerBlock.y, threadsPerBlock.z);    
     printf("blocksPerGrid: (%u, %u, %u)\n", blocksPerGrid.x, blocksPerGrid.y, blocksPerGrid.z);         
 
     return;     

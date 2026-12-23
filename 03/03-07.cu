@@ -64,7 +64,25 @@ __global__ void conv2d_kernel(const float* in, float* out, const float* kernel, 
     return;
     }
 
-  
+ 
+ // H2D -> Kernel -> D2H
+// --------------------
+// 1. Allocate Host memory (RAM, malloc)
+// 2. Initialize data on the Host
+// 3. Allocate Device memory (VRAM, cudaMalloc)
+// 4. Copy data from Host to Device (cudaMemcpy)
+// 5. Launch the kernel on the Device (kernel<<<1, n>>>(params))
+// 6. Copy results from Device to Host (cudaMemcpy)
+// 7. Free all memory (free, cudaFree)
+
+
+// Kernel depvelopment
+// ----------------------
+// 1. Implement on CPU
+// 2. Implement on GPU
+// 3. Verify   
+
+
 int main(void)
     {
     int height = 256, width = 256, kernel_dim = 3;
@@ -78,6 +96,19 @@ int main(void)
     
     // Sizes the grid to cover the entire output feature map
     dim3 blocksPerGrid((output_w + threadsPerBlock.x - 1) / threadsPerBlock.x, (output_h + threadsPerBlock.y - 1) / threadsPerBlock.y);
+
+    // const char *ANSI_red    = "\033[91m";   
+    const char *ANSI_reset  = "\033[0m";
+    const char *ANSI_yellow = "\033[93m";
+
+
+    // 1. Allocate Host memory (RAM, malloc) 
+    printf("\n%s2D matrix convolution CUDA%s\n\n", ANSI_yellow, ANSI_reset);
+    printf("%s1. Allocate Host memory (RAM)%s\n", ANSI_yellow, ANSI_reset);
+    //print_info(num_rows, num_cols, bytes, threadsPerBlock, blocksPerGrid);
+    //float *h_A = static_cast<float*>(malloc(bytes));
+    //float *h_NG = static_cast<float*>(malloc(bytes));
+    //float *h_NC = static_cast<float*>(malloc(bytes));   
 
     // Launches the 2D convolution kernel
     // conv2d_kernel<<<blocksPerGrid, threadsPerBlock>>>(d_in, d_out, d_kernel, height, width, kernel_dim); 

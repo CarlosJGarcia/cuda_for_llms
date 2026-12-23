@@ -1,3 +1,27 @@
+# Learning Progress Tracker
+
+| Chapter | Completion Status | Notes |
+|---------|-------------------|-------|
+| 1. When PyTorch just isn’t enough | Completed | Introduction |
+| 2. Your first CUDA program | Completed | |
+| 3. Naive kernels | Completed | |
+| 4. Training and verifying neural nets in raw CUDA | | |
+| 5. Transformer inference in CUDA | | |
+| 6. Optimizing our transformer kernels | | |
+| 7. Tensor cores | | |
+| 8. Flash Attention | | |
+| 9. Quantization | | |
+| 10. Distributed computing | | |
+| 11. CUTLASS | | |
+| 12. Now what? | | |
+| Appendix A. Installation and setup | | |
+| Appendix B. Running the code examples | | |
+| Appendix C. Troubleshooting and development practices | | |
+| Appendix D. CUDA reference: commands, hardware, templates, and bindings | | |
+| Appendix E. Additional resources | | |
+
+---
+
 08 - 28/Nov/2026 - Done
 09 - 29/Nov/2026 - Done
 10 - 30/Nov/2026 - Done

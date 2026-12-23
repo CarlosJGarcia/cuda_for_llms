@@ -24,6 +24,7 @@ __global__ void vectorAdd_kernel(const float* a, const float* b, float* c, int n
 // 1D vector addition CPU version
 void vectorAdd_cpu(const float* a, const float* b, float* c, int thread_id)
     {
+    // printf for debug / learning purposes, remove for performance and 'normal use'
     printf("Running thread %d\n", thread_id);
     c[thread_id] = a[thread_id] + b[thread_id];
     return;    

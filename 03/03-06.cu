@@ -3,6 +3,7 @@
 
 #include<cstdio>
 #include <clocale>
+#include "utils.h"
 
 
 // CPU implementation of 1D convolution
@@ -99,13 +100,8 @@ void display1d(float *ptr, int items, const char* text, const char* name)
     }
 
 
-#define MOVING   0
-#define RANDOM   1
-#define IDENTITY 2
-
-
 // Populates a vector and prints the corresponding 1D Vector
-void initialize1d(float *ptr, int items, const char* name, int mode)
+void initialize1d(float *ptr, int items, const char* name)
     {
     for (int n = 0; n < items; ++n)
         {    
@@ -135,7 +131,7 @@ int main(void)
     // Calculates the blocks needed to cover the output
     dim3 blocksPerGrid((output_size + threadsPerBlock.x - 1) / threadsPerBlock.x);
 
-    // const char *ANSI_red    = "\033[91m";   
+    const char *ANSI_red    = "\033[91m";   
     const char *ANSI_reset  = "\033[0m";
     const char *ANSI_yellow = "\033[93m";
 
@@ -153,8 +149,8 @@ int main(void)
     // 2. Initialize data on the Host
     // A (m x n) num_rows x num_cols
     printf("\n%s2. Initialize data on the Host%s\n", ANSI_yellow, ANSI_reset);
-    initialize1d(h_I, input_size, "I", RANDOM);
-    initialize1d(h_M, kernel_size, "M", RANDOM);    
+    initialize1d(h_I, input_size, "I");
+    initialize1d(h_M, kernel_size, "M");    
 
 
     // 3. Allocate Device  memory (VRAM, cudaMalloc)
@@ -187,6 +183,15 @@ int main(void)
     // Display - after trasposing cols are rows and rows are cols
     display1d(h_OG, input_size, "GPU compute", "OG");
     display1d(h_OC, input_size, "CPU compute", "OC");
+
+
+    // Verification
+    int bad_index = -1;
+    printf("%sComparison result: %s", ANSI_yellow, ANSI_reset);
+    if (are_arrays_equal_2d(h_OG, h_OC, 1, input_size, &bad_index))
+        printf("All elements are correct.\n");
+        else
+            printf("%sError at index %d. Expected(CPU) %f, got(GPU) %f%s\n", ANSI_red, bad_index, h_OG[bad_index], h_OC[bad_index], ANSI_reset);
     
     // 7. Free all memory (free, cudaFree)
     printf("\n%s7. Free Host and Device memory (RAM and VRAM)%s\n\n", ANSI_yellow, ANSI_reset);

@@ -16,6 +16,7 @@ void matrixAdd_cpu(const float* A, const float* B, float* C, int num_rows, int n
             
             // Performs element-wise addition
             C[index] = A[index] + B[index];
+            // printf for debug / learning purposes, remove for 'normal use'
             printf("Running thread %d (%d, %d)\n", index, row, col);        
             }
         }

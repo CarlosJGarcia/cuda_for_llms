@@ -111,7 +111,7 @@ int main()
     // 2. Initialize data on the Host
     // A (m x n) num_rows x num_cols
     printf("\n%s2. Initialize data on the Host%s\n", ANSI_yellow, ANSI_reset);
-    initialize2d(h_A, num_rows, num_cols);
+    initialize2d(h_A, num_rows, num_cols, false);
     
   
     // 3. Allocate Device  memory (VRAM, cudaMalloc)

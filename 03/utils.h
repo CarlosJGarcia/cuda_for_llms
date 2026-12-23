@@ -64,7 +64,7 @@ bool are_arrays_equal_2d(const float *a, const float *b, int num_rows, int num_c
             // Instead of (a[n] != b[n]) I use !isclose(a[n], b[bn])
             // != is fine for addition
             // But for operations like dot product (producto escalar) we need Epsilon tolerance (fabsf(a[n] - b[n]) > 1e-5f)
-            if (!isclose(a[n],b[n]))   
+            if (!isclose(a[idx],b[idx]))   
                 {
                 *bad_idx = idx;
                 is_equal = false;
@@ -99,7 +99,7 @@ void display2d(float *h_ptr, int rows, int cols, const char* text, const char* n
 
     
 // Populates an array and prints the corresponding 2D Matrix
-void initialize2d(float *h_ptr, int rows, int cols)
+void initialize2d(float *h_ptr, int rows, int cols, bool display)
     {
     int hd_idx = 0;
     for (int m = 0; m < rows; ++m)
@@ -110,6 +110,7 @@ void initialize2d(float *h_ptr, int rows, int cols)
             h_ptr[hd_idx] = (float)((n + m + 1) + ((n + 2) * 2.1)) + powf((float)(m + 2), (float)(n + 2));
             } // n
         } // m    
-    display2d(h_ptr, rows, cols, "initialized", "A");
+    if (display) 
+        display2d(h_ptr, rows, cols, "initialized", "A");
     return;    
     }

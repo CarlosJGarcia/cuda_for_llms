@@ -145,7 +145,8 @@ int main(void)
     printf("%s1. Allocate Host memory (RAM)%s\n", ANSI_yellow, ANSI_reset);
     print_info(input_size, output_size, kernel_size, threadsPerBlock, blocksPerGrid);
     float *h_I = static_cast<float*>(malloc(bytes_vector));
-    float *h_O = static_cast<float*>(malloc(bytes_vector));
+    float *h_OG = static_cast<float*>(malloc(bytes_vector));
+    float *h_OC = static_cast<float*>(malloc(bytes_vector));
     float *h_M = static_cast<float*>(malloc(bytes_mask));
 
 
@@ -169,13 +170,29 @@ int main(void)
     cudaMemcpy(d_I, h_I, bytes_vector, cudaMemcpyHostToDevice);
     cudaMemcpy(d_M, h_M, bytes_mask, cudaMemcpyHostToDevice);
 
-    // Launches the kernel with the 1D grid
-    // conv1d_kernel<<<blocksPerGrid, threadsPerBlock>>>(d_in, d_out, d_kernel, input_size, kernel_size);
+
+    // 5.1. Launch the CPU version of the kernel on the Host
+    printf("\n%s5.1. Launch the CPU version of the kernel on the Host%s\n", ANSI_yellow, ANSI_reset);
+    conv1d_cpu(h_I, h_OC, h_M, input_size, kernel_size);
+
+    // 5.2. Launch the kernel on the Device (kernel<<<1, n>>>(params))
+    printf("\n%s5.2. Run the kernel in the Device (GPU)%s\n", ANSI_yellow, ANSI_reset);    
+    conv1d_kernel<<<blocksPerGrid, threadsPerBlock>>>(d_I, d_O, d_M, input_size, kernel_size);
     
-      // 7. Free all memory (free, cudaFree)
+
+    // 6. Copy results from Device to Host (cudaMemcpy)
+    printf("\n%s6. Copy results to Host from Device%s\n", ANSI_yellow, ANSI_reset);
+    cudaMemcpy(h_OG, d_O, bytes_vector, cudaMemcpyDeviceToHost);
+
+    // Display - after trasposing cols are rows and rows are cols
+    display1d(h_OG, input_size, "GPU compute", "OG");
+    display1d(h_OC, input_size, "CPU compute", "OC");
+    
+    // 7. Free all memory (free, cudaFree)
     printf("\n%s7. Free Host and Device memory (RAM and VRAM)%s\n\n", ANSI_yellow, ANSI_reset);
     free(h_I);
-    free(h_O);
+    free(h_OC);
+    free(h_OG);
     free(h_M);
     cudaFree(d_I);
     cudaFree(d_O);

@@ -4,7 +4,7 @@
 |---------|-------------------|-------|
 | 1. When PyTorch just isn’t enough | Completed | Introduction |
 | 2. Your first CUDA program | Completed | |
-| 3. Naive kernels | Completed | |
+| 3. Naive kernels | Completed | CUDA Kernels for basic NN operations |
 | 4. Training and verifying neural nets in raw CUDA | | |
 | 5. Transformer inference in CUDA | | |
 | 6. Optimizing our transformer kernels | | |
@@ -61,12 +61,12 @@
 44 - 03/Jan/2027 - Done 
 45 - 04/Jan/2027 - Done (21/Dec/2026) 
 46 - 05/Jan/2027 - Done (22/Dec/2026) 
-47 - 06/Jan/2027 - Done (23/Dec/2026) 
-48 - 07/Jan/2027
-49 - 08/Jan/2027
-50 - 09/Jan/2027
-51 - 10/Jan/2027
-52 - 11/Jan/2027
+47 - 06/Jan/2027 - Done 
+48 - 07/Jan/2027 - Done 
+49 - 08/Jan/2027 - Done 
+50 - 09/Jan/2027 - Done 
+51 - 10/Jan/2027 - Done 
+52 - 11/Jan/2027 - Done (23/Dec/2026) 
 53 - 12/Jan/2027
 54 - 13/Jan/2027
 55 - 14/Jan/2027

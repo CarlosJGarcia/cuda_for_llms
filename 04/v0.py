@@ -5,7 +5,6 @@ Downloads MNIST dataset and saves it in binary format for efficient loading
 
 import os
 import shutil
-
 import numpy as np
 from torchvision import datasets, transforms
 
@@ -16,15 +15,12 @@ os.makedirs(save_dir, exist_ok=True)
 # Transform to convert PIL images to tensors
 transform = transforms.Compose([transforms.ToTensor()])
 
-# Download MNIST training dataset
-mnist_train = datasets.MNIST(
-    root="./data", train=True, download=True, transform=transform
-)
+# Download MNIST training dataset using PyTorch's built-in torchvision utility
+# The module is called datasets but this is not Hugging Face's datasets library
+mnist_train = datasets.MNIST(root="./data", train=True, download=True, transform=transform)
 
 # Download MNIST test dataset
-mnist_test = datasets.MNIST(
-    root="./data", train=False, download=True, transform=transform
-)
+mnist_test = datasets.MNIST(root="./data", train=False, download=True, transform=transform)
 
 # Extract and normalize image data (28x28 pixels flattened to 784)
 # Normalize pixel values from [0, 255] to [0.0, 1.0]

@@ -18,11 +18,9 @@ learning_rate = 1e-2
 # Enables TensorFloat-32 (TF32) for improved performance on compatible GPUs
 torch.set_float32_matmul_precision("high")
 
-X_train_np = np.fromfile("data/X_train.bin", dtype=np.float32).reshape(
-60000, 784)
+X_train_np = np.fromfile("data/X_train.bin", dtype=np.float32).reshape(60000, 784)
 y_train_np = np.fromfile("data/y_train.bin", dtype=np.int32)
-X_test_np = np.fromfile("data/X_test.bin", dtype=np.float32).reshape(
-10000, 784)
+X_test_np = np.fromfile("data/X_test.bin", dtype=np.float32).reshape(10000, 784)
 y_test_np = np.fromfile("data/y_test.bin", dtype=np.int32)
 
 # Applies standard MNIST normalization constants for consistency

@@ -1,6 +1,8 @@
 **Conda environment installation and numpy minor update** \
+ \
 conda create --name cuda_for_llm_cuda --clone llm_scratch_cuda \
 conda install -c conda-forge numpy=2.4.4 \
+
 
 
 [CUDA for LLMs](https://www.manning.com/books/cuda-for-llms?continue)

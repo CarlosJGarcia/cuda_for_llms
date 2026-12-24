@@ -1,2 +1,5 @@
 # Ignore build directories across all folders
 build/
+
+# Ignore Chapter 04 MNIST data folder
+04/data/

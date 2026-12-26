@@ -24,7 +24,9 @@ X_test_np = np.fromfile("data/X_test.bin", dtype=np.float32).reshape(10000, 784)
 y_test_np = np.fromfile("data/y_test.bin", dtype=np.int32)
 
 # Applies standard MNIST normalization constants for consistency
-mean, std = 0.1307, 0.3081
+# This is Z-score normalization (also called standardization), not Softmax
+mean = 0.1307       # Average pixel intensity across the entire MNIST training set 
+std = 0.3081        # Standard deviation of those pixel intensities.
 X_train_np = (X_train_np - mean) / std
 X_test_np = (X_test_np - mean) / std
 

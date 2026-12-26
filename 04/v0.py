@@ -15,8 +15,9 @@ os.makedirs(save_dir, exist_ok=True)
 # Transform to convert PIL images to tensors
 transform = transforms.Compose([transforms.ToTensor()])
 
-# Download MNIST training dataset using PyTorch's built-in torchvision utility
-# The module is called datasets but this is not Hugging Face's datasets library
+# Download MNIST training dataset using PyTorch's torchvision method datasets.MNIST()
+# The torchvision module is called datasets but it is not Hugging Face's datasets library
+# Download MNIST train dataset
 mnist_train = datasets.MNIST(root="./data", train=True, download=True, transform=transform)
 
 # Download MNIST test dataset
@@ -24,6 +25,8 @@ mnist_test = datasets.MNIST(root="./data", train=False, download=True, transform
 
 # Extract and normalize image data (28x28 pixels flattened to 784)
 # Normalize pixel values from [0, 255] to [0.0, 1.0]
+# Min-Max normalization: Rescales all values linearly to the [0, 1] range, keeping their exact relative distances
+# x' = (x - x min)/(x max - x min)
 X_train = mnist_train.data.numpy().reshape(-1, 28 * 28).astype(np.float32) / 255.0
 y_train = mnist_train.targets.numpy().astype(np.int32)
 X_test = mnist_test.data.numpy().reshape(-1, 28 * 28).astype(np.float32) / 255.0

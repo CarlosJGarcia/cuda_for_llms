@@ -23,7 +23,8 @@ if torch.cuda.is_available():
 else:
     print(f"CUDA not available, using CPU.") 
 print(f"Tiktoken library: {tiktoken.__version__}")
-print(f"Datasets library: {datasets.__version__}\n")
+print(f"Datasets library: {datasets.__version__}")
+print("Todo bien :-)\n")
 
 
 

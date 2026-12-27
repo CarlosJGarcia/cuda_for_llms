@@ -106,10 +106,27 @@ def train_timed(model, criterion, optimizer, epoch, timing_stats, epoch_losses):
 
         update_start = time.time()
         optimizer.step()
-        optimizer.zero_grad()
         update_end = time.time()
         timing_stats['weight_updates'] += update_end - update_start  # Times the optimizer step to update model weights
 
     epoch_losses.append(epoch_loss / iters_per_epoch)
 
-    print ("\nTodo bien.\n")
+
+# --- Training loop ---
+total_start = time.time()
+timing_stats = {'data_loading': 0.0, 'forward': 0.0, 'loss_computation': 0.0, 'backward': 0.0, 'weight_updates': 0.0}
+epoch_losses = []
+
+for epoch in range(epochs):
+    train_timed(model, criterion, optimizer, epoch, timing_stats, epoch_losses)
+    print(f"Epoch {epoch} loss: {epoch_losses[-1]:.4f}", flush=True)
+
+total_time = time.time() - total_start
+torch.cuda.synchronize()
+
+print(f"\nTotal training time: {total_time:.1f} seconds", flush=True)
+print("\nDetailed Breakdown:", flush=True)
+for key, value in timing_stats.items():
+    pct = value / total_time * 100
+    print(f"  {key:<20} {value:.3f}s ({pct:5.1f}%)")
+print()

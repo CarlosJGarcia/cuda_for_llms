@@ -13,7 +13,6 @@
 | softmax.cu | 1D vector softmax normalization | |
 | utils.h | Shared utility functions | |
 | ptx.sh | Generates a .ptx from the CUDA kernel in a .cu | PTX is the ASM of CUDA and compiles to .cubin |
-| run_test.sh | Compiles, runs and tests all .cu files in this folder | |
 
 
 ---

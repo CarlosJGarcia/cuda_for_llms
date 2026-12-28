@@ -2,13 +2,12 @@
 
 | File | Description | Notes |
 |---------|------------------|----------------|
-| vecadd.cu | Sums two vectors (1D) of 8 elements | |
-| scalevecadd.cu | Scale up vecadd. Sums two vectors (1D) of 1 million elements each one | |
-| 02-01.cu | CPU implementation of 3D tensor addition | |
-| 02-02.cu | GPU implementation of 3D tensor addition | |
-| 02-03.cu | GPU implementation of batch image processing | |
+| vecadd.cu | Sums two vectors (1D) of 8 elements. | |
+| scalevecadd.cu | Scale up vecadd. Sums two vectors (1D) of 1 million elements each one. | |
+| 02-01.cu | CPU implementation of 3D tensor addition. | |
+| 02-02.cu | GPU implementation of 3D tensor addition. | |
+| 02-03.cu | GPU implementation of batch image processing. | |
 | 02-04.cu | Scope of variable definition in CUDA / C++  | |
-| run_test.sh | Compiles, runs and tests all .cu files in this folder | |
 
 ---
 ### Notes

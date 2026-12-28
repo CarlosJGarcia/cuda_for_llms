@@ -49,23 +49,23 @@ else
 fi
 
 
-# --- Test: v0.py ---
-test_v0="FAIL"
+# --- Test: 04-01.py ---
+test_04_01="FAIL"
 
-if ! python v0.py > /tmp/v0_output.txt 2>&1; then
-    echo "Execution failed for 'v0.py'."
+if ! python 04-01.py > /tmp/04-01_output.txt 2>&1; then
+    echo "Execution failed for '04-01.py'."
 else
-    output="$(cat /tmp/v0_output.txt)"
+    output="$(cat /tmp/04-01_output.txt)"
     run_status=$?
     printf '%s\n' "$output"
 
     if [ "$run_status" -eq 0 ] && printf '%s\n' "$output" | grep -qF "MNIST dataset has been downloaded and saved in binary format in data/ directory."; then
-        test_v0="PASS"
+        test_04_01="PASS"
         echo "-------------------"
         echo "Test result correct"
     else
         echo "---------------------------------------------"
-        echo "Test failed for v0.py (exit code $run_status)"
+        echo "Test failed for 04-01.py (exit code $run_status)"
     fi
 fi
 
@@ -78,4 +78,4 @@ printf "Consolidated Test Summary\n"
 printf "=========================\n"
 #printf "03-01: $test_03_01\n" "$ansi_reset"
 printf "version: $test_version\n"
-printf "v0: $test_v0%b\n\n" "$ansi_reset"
+printf "04-01: $test_04_01%b\n\n" "$ansi_reset"

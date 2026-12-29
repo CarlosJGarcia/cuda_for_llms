@@ -64,6 +64,22 @@ __global__ void conv2d_kernel(const float* in, float* out, const float* kernel, 
     return;
     }
 
+
+void print_info(int I_rows, int I_cols, int M, int O_rows, int O_cols, dim3 threadsPerBlock, dim3 blocksPerGrid)
+    {
+    size_t I_num_elements = static_cast<size_t>(I_rows) * I_cols;   // Input matrix
+    size_t M_num_elements = static_cast<size_t>(M) * M;             // Mask matrix
+    size_t O_num_elements = static_cast<size_t>(O_rows) * O_cols;   // Output matrix
+
+    printf("Input matrix   : dimensions (%u x %u), %zu elements, array size %zu bytes\n", I_rows, I_cols, I_num_elements, I_num_elements*sizeof(float));
+    printf("Mask matrix    : dimensions (%u x %u), %zu elements, array size %zu bytes \n", M, M, M_num_elements, M_num_elements*sizeof(float));
+    printf("Output matrix  : dimensions (%u x %u), %zu elements, array size %zu bytes\n", O_rows, O_cols, O_num_elements, O_num_elements*sizeof(float));
+    printf("threadsPerBlock: (%u, %u, %u)\n", threadsPerBlock.x, threadsPerBlock.y, threadsPerBlock.z);    
+    printf("blocksPerGrid  : (%u, %u, %u)\n", blocksPerGrid.x, blocksPerGrid.y, blocksPerGrid.z);         
+
+    return;     
+    }
+
  
  // H2D -> Kernel -> D2H
 // --------------------
@@ -85,21 +101,23 @@ __global__ void conv2d_kernel(const float* in, float* out, const float* kernel, 
 
 int main(void)
     {
-    int height = 256, width = 256, kernel_dim = 3;
+    // int height = 256, width = 256, kernel_dim = 3;
+    int height = 5;
+    int width = 10;
+    int kernel_dim = 3;
     
-    // Calculates the output feature map dimensions
+    // Calculates the output feature map dimensions (unpadded convolution)
     int output_h = height - kernel_dim + 1; 
     int output_w = width - kernel_dim + 1;
 
-
-    // Number of bytes needed for each matrix with dimension (num_rows x num_cols). Items are of type float. size_t = unsigned integer (usually 64-bit) 
-    // size_t A_num_elements = static_cast<size_t>(M_rows) * K_shared_dim; 
-    // size_t B_num_elements = static_cast<size_t>(K_shared_dim) * N_cols;
-    // size_t C_num_elements = static_cast<size_t>(M_rows) * N_cols;  
-    // size_t A_bytes = A_num_elements * sizeof(float);    
-    // size_t B_bytes = B_num_elements * sizeof(float);    
-    // size_t C_bytes = C_num_elements * sizeof(float);    
-
+    // Number of bytes needed for each matrix. Items are of type float. size_t = unsigned integer (usually 64-bit) 
+    size_t I_num_elements = static_cast<size_t>(height) * width;            // Input matrix
+    size_t M_num_elements = static_cast<size_t>(kernel_dim) * kernel_dim;   // Mask matrix
+    size_t O_num_elements = static_cast<size_t>(output_h) * output_w;       // Output matrix
+    size_t I_bytes = I_num_elements * sizeof(float);    
+    size_t M_bytes = M_num_elements * sizeof(float);    
+    size_t O_bytes = O_num_elements * sizeof(float);    
+    
 
     // 16 × 16 thread blocks for 2D output
     dim3 threadsPerBlock(16, 16); 
@@ -115,7 +133,7 @@ int main(void)
     // 1. Allocate Host memory (RAM, malloc) 
     printf("\n%s2D matrix convolution CUDA%s\n\n", ANSI_yellow, ANSI_reset);
     printf("%s1. Allocate Host memory (RAM)%s\n", ANSI_yellow, ANSI_reset);
-    //print_info(num_rows, num_cols, bytes, threadsPerBlock, blocksPerGrid);
+    print_info(height, width, kernel_dim, output_h, output_w, threadsPerBlock, blocksPerGrid);
     //float *h_A = static_cast<float*>(malloc(bytes));
     //float *h_NG = static_cast<float*>(malloc(bytes));
     //float *h_NC = static_cast<float*>(malloc(bytes));   

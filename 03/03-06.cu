@@ -1,5 +1,5 @@
 // 1D vector convolution
-// kernel (also called filter or mask) is the vector ( matrix, in 2D) that slides across the input data
+// Convolution kernel (also called filter or mask) is the vector ( matrix, in 2D) that slides across the input data
 
 #include<cstdio>
 #include <clocale>

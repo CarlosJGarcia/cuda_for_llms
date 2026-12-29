@@ -91,6 +91,16 @@ int main(void)
     int output_h = height - kernel_dim + 1; 
     int output_w = width - kernel_dim + 1;
 
+
+    // Number of bytes needed for each matrix with dimension (num_rows x num_cols). Items are of type float. size_t = unsigned integer (usually 64-bit) 
+    // size_t A_num_elements = static_cast<size_t>(M_rows) * K_shared_dim; 
+    // size_t B_num_elements = static_cast<size_t>(K_shared_dim) * N_cols;
+    // size_t C_num_elements = static_cast<size_t>(M_rows) * N_cols;  
+    // size_t A_bytes = A_num_elements * sizeof(float);    
+    // size_t B_bytes = B_num_elements * sizeof(float);    
+    // size_t C_bytes = C_num_elements * sizeof(float);    
+
+
     // 16 × 16 thread blocks for 2D output
     dim3 threadsPerBlock(16, 16); 
     
@@ -109,6 +119,23 @@ int main(void)
     //float *h_A = static_cast<float*>(malloc(bytes));
     //float *h_NG = static_cast<float*>(malloc(bytes));
     //float *h_NC = static_cast<float*>(malloc(bytes));   
+    
+    // print_info(input_size, output_size, kernel_size, threadsPerBlock, blocksPerGrid);
+    // float *h_I = static_cast<float*>(malloc(bytes_vector));       // Host Input  (Matrix height x width)
+    // float *h_OG = static_cast<float*>(malloc(bytes_vector));      // Host Output (GPU Calculation, Matrix)
+    // float *h_OC = static_cast<float*>(malloc(bytes_vector));      // Host Output (CPU Calculation, Matrix)
+    // float *h_M = static_cast<float*>(malloc(bytes_mask));         // Host Mask   (Matrix)
+
+
+    // 5.1. Launch the CPU version of the kernel on the Host
+    printf("\n%s5.1. Launch the CPU version of the kernel on the Host%s\n", ANSI_yellow, ANSI_reset);
+    // conv1d_cpu(h_I, h_OC, h_M, input_size, kernel_size);
+    // conv2d_cpu(const float* in, float* out, const float* kernel, height, width, kernel_dim) 
+
+    // h_in
+    // h_out
+    // h_kernel    
+
 
     // Launches the 2D convolution kernel
     // conv2d_kernel<<<blocksPerGrid, threadsPerBlock>>>(d_in, d_out, d_kernel, height, width, kernel_dim); 

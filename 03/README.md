@@ -7,6 +7,7 @@
 | 03-03.cu | 2D matrix transposition | |
 | 03-04.cu | 2D Matrix Multiplication | GEMM |
 | 03-05.cu | 2D Matrix Normalization | Softmax |
+| 03-06.cu | 1D Vector Convolution | |
 | 03-07.cu | 2D Matrix Convolution | CNN |
 | 03-08.cu | 2D Matrix Max pooling | CNN |
 | minmax.cu | 1D vector minmax normalization | |

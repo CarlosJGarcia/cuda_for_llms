@@ -1,5 +1,6 @@
 // 2D matrix convolution
 #include <cstdio>
+#include "utils.h"
 
 // CPU implementation of 2D convolution
 void conv2d_cpu(const float* in, float* out, const float* kernel, int height, int width, int kernel_dim) 
@@ -81,6 +82,41 @@ void print_info(int I_rows, int I_cols, int M, int O_rows, int O_cols, dim3 thre
     }
 
  
+// Populates an array and prints the corresponding 2D Matrix
+void initialize2dA(float *h_ptr, int rows, int cols)
+    {
+    int hd_idx = 0;
+    for (int m = 0; m < rows; ++m)
+        {
+        for (int n = 0; n < cols; ++n)
+            {
+            hd_idx = (cols * m) + n;
+            h_ptr[hd_idx] = (float)((n + m + 1) + ((n + 2) * 2.1)) + powf((float)(m + 2), (float)(n + 2));
+            } // n
+        } // m    
+    display2d(h_ptr, rows, cols, "initialized", "I");
+    return;    
+    }
+
+
+// Populates an array and prints the corresponding 2D Matrix, different algorithm
+void initialize2dB(float *h_ptr, int rows, int cols)
+    {
+    int hd_idx = 0;
+    for (int m = 0; m < rows; ++m)
+        {
+        for (int n = 0; n < cols; ++n)
+            {
+            hd_idx = (cols * m) + n;
+            h_ptr[hd_idx] = (float)((n + m + 1) + ((n + 2) * 2.1)) + sinf((float)(m * 1.37f + n * 0.73f)) * 10.0f + cosf((float)(hd_idx) * 0.314159f);
+            } // n
+        } // m    
+    display2d(h_ptr, rows, cols, "initialized", "M");
+    return;    
+    }
+
+
+
  // H2D -> Kernel -> D2H
 // --------------------
 // 1. Allocate Host memory (RAM, malloc)
@@ -134,15 +170,17 @@ int main(void)
     printf("\n%s2D matrix convolution CUDA%s\n\n", ANSI_yellow, ANSI_reset);
     printf("%s1. Allocate Host memory (RAM)%s\n", ANSI_yellow, ANSI_reset);
     print_info(height, width, kernel_dim, output_h, output_w, threadsPerBlock, blocksPerGrid);
-    //float *h_A = static_cast<float*>(malloc(bytes));
-    //float *h_NG = static_cast<float*>(malloc(bytes));
-    //float *h_NC = static_cast<float*>(malloc(bytes));   
-    
-    // print_info(input_size, output_size, kernel_size, threadsPerBlock, blocksPerGrid);
-    // float *h_I = static_cast<float*>(malloc(bytes_vector));       // Host Input  (Matrix height x width)
-    // float *h_OG = static_cast<float*>(malloc(bytes_vector));      // Host Output (GPU Calculation, Matrix)
-    // float *h_OC = static_cast<float*>(malloc(bytes_vector));      // Host Output (CPU Calculation, Matrix)
-    // float *h_M = static_cast<float*>(malloc(bytes_mask));         // Host Mask   (Matrix)
+    float *h_I = static_cast<float*>(malloc(I_bytes));       // Host Input  (Matrix height x width)
+    float *h_OG = static_cast<float*>(malloc(O_bytes));      // Host Output (GPU Calculation, Matrix)
+    float *h_OC = static_cast<float*>(malloc(O_bytes));      // Host Output (CPU Calculation, Matrix)
+    float *h_M = static_cast<float*>(malloc(M_bytes));       // Host Mask   (Matrix)
+
+
+    // 2. Initialize data on the Host
+    // A (m x n) num_rows x num_cols
+    printf("\n%s2. Initialize data on the Host%s\n", ANSI_yellow, ANSI_reset);
+    initialize2dA(h_I, height, width);
+    initialize2dB(h_M, kernel_dim, kernel_dim);
 
 
     // 5.1. Launch the CPU version of the kernel on the Host
@@ -158,7 +196,16 @@ int main(void)
     // Launches the 2D convolution kernel
     // conv2d_kernel<<<blocksPerGrid, threadsPerBlock>>>(d_in, d_out, d_kernel, height, width, kernel_dim); 
 
-    printf("\nTodo bien.\n\n");
+    // 7. Free all memory (free, cudaFree)
+    printf("\n%s7. Free Host and Device memory (RAM and VRAM)%s\n\n", ANSI_yellow, ANSI_reset);
+    free(h_I);
+    free(h_OC);
+    free(h_OG);
+    free(h_M);
+    // cudaFree(d_I);
+    // cudaFree(d_O);
+    // cudaFree(d_M);
+
     return 0;
     }
 

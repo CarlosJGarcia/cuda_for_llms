@@ -70,6 +70,30 @@ else
 fi
 
 
+# --- Test: 04-02.py ---
+# *** Placeholder ***
+
+
+# --- Test: 04-03.py ---
+test_04_03="FAIL"
+
+if ! python 04-03.py > /tmp/04-03_output.txt 2>&1; then
+    echo "Execution failed for '04-03.py'."
+else
+    output="$(cat /tmp/04-03_output.txt)"
+    run_status=$?
+    printf '%s\n' "$output"
+
+    if [ "$run_status" -eq 0 ] && printf '%s\n' "$output" | grep -qF "Backward: dL/dD=14.0, dL/dC=14.0, dL/dA=42.0, dL/dB=28.0"; then
+        test_04_03="PASS"
+        echo "-------------------"
+        echo "Test result correct"
+    else
+        echo "---------------------------------------------"
+        echo "Test failed for 04-03.py (exit code $run_status)"
+    fi
+fi
+
 # --- Consolidated Results ---
 ansi_cyan='\033[96m'
 ansi_reset='\033[0m'
@@ -78,4 +102,7 @@ printf "Consolidated Test Summary\n"
 printf "=========================\n"
 #printf "03-01: $test_03_01\n" "$ansi_reset"
 printf "version: $test_version\n"
-printf "04-01: $test_04_01%b\n\n" "$ansi_reset"
+printf "04-01  : $test_04_01\n" 
+test_04_02="*** SKIP ***"
+printf "04-02  : $test_04_02\n" 
+printf "04-03  : $test_04_03%b\n\n" "$ansi_reset"

@@ -201,13 +201,18 @@ int main(void)
     printf("\n%s5.1. Launch the CPU version of the kernel on the Host%s\n", ANSI_yellow, ANSI_reset);
     conv2d_cpu(h_I, h_OC, h_M, height, width, kernel_dim); 
 
-    // h_in
-    // h_out
-    // h_kernel    
+    // 5.2. Launch the kernel on the Device (kernel<<<1, n>>>(params))
+    size_t launched_threads = static_cast<size_t>(blocksPerGrid.x) * blocksPerGrid.y * blocksPerGrid.z * threadsPerBlock.x * threadsPerBlock.y * threadsPerBlock.z;
+    printf("\n%s5.2. Run the kernel in the Device (GPU), %zu threads in parallel.%s\n", ANSI_yellow, launched_threads, ANSI_reset);    
+    conv2d_kernel<<<blocksPerGrid, threadsPerBlock>>>(d_I, d_O, d_M, height, width, kernel_dim); 
 
-
-    // Launches the 2D convolution kernel
-    // conv2d_kernel<<<blocksPerGrid, threadsPerBlock>>>(d_in, d_out, d_kernel, height, width, kernel_dim); 
+    // 6. Copy results from Device to Host (cudaMemcpy)
+    printf("\n%s6. Copy results to Host from Device%s\n", ANSI_yellow, ANSI_reset);
+    cudaMemcpy(h_OG, d_O, O_bytes, cudaMemcpyDeviceToHost);
+    
+    // Display
+    display2d(h_OG, output_h, output_w, "GPU compute", "OG");
+    display2d(h_OC, output_h, output_w, "CPU compute", "OC"); 
 
     // 7. Free all memory (free, cudaFree)
     printf("\n%s7. Free Host and Device memory (RAM and VRAM)%s\n\n", ANSI_yellow, ANSI_reset);

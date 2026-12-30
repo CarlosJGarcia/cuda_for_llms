@@ -183,10 +183,23 @@ int main(void)
     initialize2dB(h_M, kernel_dim, kernel_dim);
 
 
+    // 3. Allocate Device  memory (VRAM, cudaMalloc)
+    printf("%s3. Allocate Device memory (VRAM)%s\n", ANSI_yellow, ANSI_reset);
+    float *d_I, *d_O, *d_M;
+    cudaMalloc((void**)&d_I, I_bytes);
+    cudaMalloc((void**)&d_O, O_bytes);    
+    cudaMalloc((void**)&d_M, M_bytes);    
+
+
+    // 4. Copy data from Host to Device (cudaMemcpy)
+    printf("\n%s4. Copy data to Device from Host%s\n", ANSI_yellow, ANSI_reset);
+    cudaMemcpy(d_I, h_I, I_bytes, cudaMemcpyHostToDevice);
+    cudaMemcpy(d_M, h_M, M_bytes, cudaMemcpyHostToDevice);
+
+
     // 5.1. Launch the CPU version of the kernel on the Host
     printf("\n%s5.1. Launch the CPU version of the kernel on the Host%s\n", ANSI_yellow, ANSI_reset);
-    // conv1d_cpu(h_I, h_OC, h_M, input_size, kernel_size);
-    // conv2d_cpu(const float* in, float* out, const float* kernel, height, width, kernel_dim) 
+    conv2d_cpu(h_I, h_OC, h_M, height, width, kernel_dim); 
 
     // h_in
     // h_out
@@ -202,9 +215,10 @@ int main(void)
     free(h_OC);
     free(h_OG);
     free(h_M);
-    // cudaFree(d_I);
-    // cudaFree(d_O);
-    // cudaFree(d_M);
+    cudaFree(d_I);
+    cudaFree(d_O);
+    cudaFree(d_M);
+
 
     return 0;
     }

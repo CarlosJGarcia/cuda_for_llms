@@ -161,7 +161,7 @@ int main(void)
     // Sizes the grid to cover the entire output feature map
     dim3 blocksPerGrid((output_w + threadsPerBlock.x - 1) / threadsPerBlock.x, (output_h + threadsPerBlock.y - 1) / threadsPerBlock.y);
 
-    // const char *ANSI_red    = "\033[91m";   
+    const char *ANSI_red    = "\033[91m";   
     const char *ANSI_reset  = "\033[0m";
     const char *ANSI_yellow = "\033[93m";
 
@@ -220,7 +220,7 @@ int main(void)
     if (are_arrays_equal_2d(h_OG, h_OC, output_h, output_w, &bad_index))
         printf("All elements are correct.\n");
         else
-            printf("%sError at index %d. Expected(CPU) %f, got(GPU) %f%s\n", ANSI_red, bad_index, h_NG[bad_index], h_NC[bad_index], ANSI_reset);    
+            printf("%sError at index %d. Expected(CPU) %f, got(GPU) %f%s\n", ANSI_red, bad_index, h_OG[bad_index], h_OC[bad_index], ANSI_reset);    
 
 
     // 7. Free all memory (free, cudaFree)

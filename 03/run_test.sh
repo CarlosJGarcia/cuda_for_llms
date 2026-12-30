@@ -132,6 +132,29 @@ else
     fi
 fi
 
+# --- Test: 03-07 ---
+rm -f "build/03-07"
+test_03_07="FAIL"
+
+if ! nvcc -arch=native "03-07.cu" -o "build/03-07"; then
+    status=$?
+    echo "Compilation failed for '03-07.cu' (exit code $status)."
+else
+    output="$("./build/03-07")"
+    run_status=$?
+    printf '%s\n' "$output"
+
+    clean_output="$(printf '%s\n' "$output" | sed -E 's/\x1B\[[0-9;]*[mK]//g')"
+
+    if [ "$run_status" -eq 0 ] && printf '%s\n' "$clean_output" | grep -qF "Comparison result: All elements are correct."; then
+        test_03_07="PASS"
+        echo "-------------------"
+        echo "Test result correct"
+    else
+        echo "---------------------------------------------"
+        echo "Test failed for 03-07 (exit code $run_status)"
+    fi
+fi
 
 
 # --- Consolidated Results ---
@@ -140,9 +163,10 @@ ansi_reset='\033[0m'
 printf '\n%b=========================\n' "$ansi_cyan"
 printf "Consolidated Test Summary\n"
 printf "=========================\n"
-printf "03-01: $test_03_01\n" "$ansi_reset"
-printf "03-02: $test_03_02\n" "$ansi_reset"
-printf "03-03: $test_03_03\n" "$ansi_reset"
-printf "03-04: $test_03_04\n" "$ansi_reset"
-printf "03-05: $test_03_05\n" "$ansi_reset"
-printf "03-06: $test_03_06%b\n\n" "$ansi_reset"
+printf "03-01: $test_03_01\n"
+printf "03-02: $test_03_02\n"
+printf "03-03: $test_03_03\n"
+printf "03-04: $test_03_04\n"
+printf "03-05: $test_03_05\n"
+printf "03-06: $test_03_06\n"
+printf "03-07: $test_03_07%b\n\n" "$ansi_reset"

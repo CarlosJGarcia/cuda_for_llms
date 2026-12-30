@@ -214,6 +214,15 @@ int main(void)
     display2d(h_OG, output_h, output_w, "GPU compute", "OG");
     display2d(h_OC, output_h, output_w, "CPU compute", "OC"); 
 
+    // Verification
+    int bad_index = -1;
+    printf("%sComparison result: %s", ANSI_yellow, ANSI_reset);
+    if (are_arrays_equal_2d(h_OG, h_OC, output_h, output_w, &bad_index))
+        printf("All elements are correct.\n");
+        else
+            printf("%sError at index %d. Expected(CPU) %f, got(GPU) %f%s\n", ANSI_red, bad_index, h_NG[bad_index], h_NC[bad_index], ANSI_reset);    
+
+
     // 7. Free all memory (free, cudaFree)
     printf("\n%s7. Free Host and Device memory (RAM and VRAM)%s\n\n", ANSI_yellow, ANSI_reset);
     free(h_I);

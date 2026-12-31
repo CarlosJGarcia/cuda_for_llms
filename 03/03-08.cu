@@ -1,5 +1,6 @@
 // 2D matrix Max pooling
 #include <cstdio>
+#include "utils.h"
 
 // CPU implementation of 2D max pooling
 void maxpool2d_cpu(const float* in, float* out, int height, int width, int pool_dim) 
@@ -64,6 +65,39 @@ __global__ void maxpool2d_kernel(const float* in, float* out, int height, int wi
     }
 
 
+void print_info(int I_rows, int I_cols, int M, int O_rows, int O_cols, dim3 threadsPerBlock, dim3 blocksPerGrid)
+    {
+    size_t I_num_elements = static_cast<size_t>(I_rows) * I_cols;   // Input matrix
+    size_t M_num_elements = static_cast<size_t>(M) * M;             // Mask matrix
+    size_t O_num_elements = static_cast<size_t>(O_rows) * O_cols;   // Output matrix
+
+    printf("Input matrix   : dimensions (%u x %u), %zu elements, array size %zu bytes\n", I_rows, I_cols, I_num_elements, I_num_elements*sizeof(float));
+    printf("Pool matrix    : dimensions (%u x %u), %zu elements, array size %zu bytes \n", M, M, M_num_elements, M_num_elements*sizeof(float));
+    printf("Output matrix  : dimensions (%u x %u), %zu elements, array size %zu bytes\n", O_rows, O_cols, O_num_elements, O_num_elements*sizeof(float));
+    printf("threadsPerBlock: (%u, %u, %u)\n", threadsPerBlock.x, threadsPerBlock.y, threadsPerBlock.z);    
+    printf("blocksPerGrid  : (%u, %u, %u)\n", blocksPerGrid.x, blocksPerGrid.y, blocksPerGrid.z);         
+
+    return;     
+    }
+
+
+ // Populates an array and prints the corresponding 2D Matrix
+void initialize2dA(float *h_ptr, int rows, int cols)
+    {
+    int hd_idx = 0;
+    for (int m = 0; m < rows; ++m)
+        {
+        for (int n = 0; n < cols; ++n)
+            {
+            hd_idx = (cols * m) + n;
+            h_ptr[hd_idx] = (float)((n + m + 1) + ((n + 2) * 2.1)) + powf((float)(m + 2), (float)(n + 2));
+            } // n
+        } // m    
+    display2d(h_ptr, rows, cols, "initialized", "I");
+    return;    
+    }   
+
+
 int main(void)
     {
     int height = 256, width = 256, pool_dim = 2;
@@ -96,14 +130,46 @@ int main(void)
     // 1. Allocate Host memory (RAM, malloc) 
     printf("\n%s2D matrix Max pooling CUDA%s\n\n", ANSI_yellow, ANSI_reset);
     printf("%s1. Allocate Host memory (RAM)%s\n", ANSI_yellow, ANSI_reset);
-    //print_info(height, width, kernel_dim, output_h, output_w, threadsPerBlock, blocksPerGrid);
+    print_info(height, width, pool_dim, output_h, output_w, threadsPerBlock, blocksPerGrid);
     float *h_I = static_cast<float*>(malloc(I_bytes));       // Host Input  (Matrix height x width)
     float *h_OG = static_cast<float*>(malloc(O_bytes));      // Host Output (GPU Calculation, Matrix)
     float *h_OC = static_cast<float*>(malloc(O_bytes));      // Host Output (CPU Calculation, Matrix)
     float *h_P = static_cast<float*>(malloc(P_bytes));       // Host Pool   (Matrix)
 
+
+    // 2. Initialize data on the Host
+    printf("\n%s2. Initialize data on the Host%s\n", ANSI_yellow, ANSI_reset);
+    initialize2dA(h_I, height, width);
+    // initialize2dB(h_M, kernel_dim, kernel_dim);    
+
+
+    // 3. Allocate Device  memory (VRAM, cudaMalloc)
+    printf("%s3. Allocate Device memory (VRAM)%s\n", ANSI_yellow, ANSI_reset);
+    float *d_I, *d_O, *d_P;
+    cudaMalloc((void**)&d_I, I_bytes);
+    cudaMalloc((void**)&d_O, O_bytes);    
+    cudaMalloc((void**)&d_P, P_bytes);          
+
+
+    // 4. Copy data from Host to Device (cudaMemcpy)
+    printf("\n%s4. Copy data to Device from Host%s\n", ANSI_yellow, ANSI_reset);
+    cudaMemcpy(d_I, h_I, I_bytes, cudaMemcpyHostToDevice);
+    //cudaMemcpy(d_M, h_M, M_bytes, cudaMemcpyHostToDevice);
+
+
+     // 5.1. Launch the CPU version of the kernel on the Host
+    printf("\n%s5.1. Launch the CPU version of the kernel on the Host%s\n", ANSI_yellow, ANSI_reset);
+    //conv2d_cpu(h_I, h_OC, h_M, height, width, kernel_dim); 
+    maxpool2d_cpu(h_I, h_OC, height, width, pool_dim);
+    
+    // 5.2. Launch the kernel on the Device (kernel<<<1, n>>>(params))
+    size_t launched_threads = static_cast<size_t>(blocksPerGrid.x) * blocksPerGrid.y * blocksPerGrid.z * threadsPerBlock.x * threadsPerBlock.y * threadsPerBlock.z;
+    printf("\n%s5.2. Run the kernel in the Device (GPU), %zu threads in parallel.%s\n", ANSI_yellow, launched_threads, ANSI_reset);    
+    // conv2d_kernel<<<blocksPerGrid, threadsPerBlock>>>(d_I, d_O, d_M, height, width, kernel_dim); 
+    maxpool2d_kernel<<<blocksPerGrid, threadsPerBlock>>>(d_I, d_O, height, width, pool_dim); 
+
     // Launches the max pooling kernel        
-    // maxpool2d_kernel<<<blocksPerGrid, threadsPerBlock>>>(d_in, d_out, height, width, pool_dim); 
+    
 
 
      // 7. Free all memory (free, cudaFree)
@@ -112,9 +178,9 @@ int main(void)
     free(h_OC);
     free(h_OG);
     free(h_P);
-    // cudaFree(d_I);
-    // cudaFree(d_O);
-    // cudaFree(d_M);
+    cudaFree(d_I);
+    cudaFree(d_O);
+    cudaFree(d_P);
     
     return 0;
     }

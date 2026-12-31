@@ -76,7 +76,7 @@
 58 - 17/Jan/2027 - Done (28/Dec/2026) Lunes
 59 - 18/Jan/2027 - Done (29/Dec/2026) Martes
 60 - 19/Jan/2027 - Done (30/Dec/2026) Miércoles
-61 - 20/Jan/2027
+61 - 20/Jan/2027 - Done (31/Dec/2026) Jueves, nochevieja
 62 - 21/Jan/2027
 63 - 22/Jan/2027
 64 - 23/Jan/2027

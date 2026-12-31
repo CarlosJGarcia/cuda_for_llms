@@ -110,10 +110,8 @@ int main(void)
 
     // Number of bytes needed for each matrix. Items are of type float. size_t = unsigned integer (usually 64-bit) 
     size_t I_num_elements = static_cast<size_t>(height) * width;            // Input matrix
-    size_t P_num_elements = static_cast<size_t>(pool_dim) * pool_dim;       // Pool matrix
     size_t O_num_elements = static_cast<size_t>(output_h) * output_w;       // Output matrix
     size_t I_bytes = I_num_elements * sizeof(float);    
-    size_t P_bytes = P_num_elements * sizeof(float);    
     size_t O_bytes = O_num_elements * sizeof(float);    
 
     // 16 × 16 thread blocks for the downsampled output
@@ -122,7 +120,7 @@ int main(void)
     // The grid covers the smaller output feature map.
     dim3 blocksPerGrid((output_w + threadsPerBlock.x - 1) / threadsPerBlock.x, (output_h + threadsPerBlock.y - 1) / threadsPerBlock.y);
 
-    //const char *ANSI_red    = "\033[91m";   
+    const char *ANSI_red    = "\033[91m";   
     const char *ANSI_reset  = "\033[0m";
     const char *ANSI_yellow = "\033[93m";     
 
@@ -134,42 +132,50 @@ int main(void)
     float *h_I = static_cast<float*>(malloc(I_bytes));       // Host Input  (Matrix height x width)
     float *h_OG = static_cast<float*>(malloc(O_bytes));      // Host Output (GPU Calculation, Matrix)
     float *h_OC = static_cast<float*>(malloc(O_bytes));      // Host Output (CPU Calculation, Matrix)
-    float *h_P = static_cast<float*>(malloc(P_bytes));       // Host Pool   (Matrix)
 
 
     // 2. Initialize data on the Host
     printf("\n%s2. Initialize data on the Host%s\n", ANSI_yellow, ANSI_reset);
     initialize2dA(h_I, height, width);
-    // initialize2dB(h_M, kernel_dim, kernel_dim);    
 
 
     // 3. Allocate Device  memory (VRAM, cudaMalloc)
     printf("%s3. Allocate Device memory (VRAM)%s\n", ANSI_yellow, ANSI_reset);
-    float *d_I, *d_O, *d_P;
+    float *d_I, *d_O;
     cudaMalloc((void**)&d_I, I_bytes);
     cudaMalloc((void**)&d_O, O_bytes);    
-    cudaMalloc((void**)&d_P, P_bytes);          
 
 
     // 4. Copy data from Host to Device (cudaMemcpy)
     printf("\n%s4. Copy data to Device from Host%s\n", ANSI_yellow, ANSI_reset);
     cudaMemcpy(d_I, h_I, I_bytes, cudaMemcpyHostToDevice);
-    //cudaMemcpy(d_M, h_M, M_bytes, cudaMemcpyHostToDevice);
 
 
      // 5.1. Launch the CPU version of the kernel on the Host
     printf("\n%s5.1. Launch the CPU version of the kernel on the Host%s\n", ANSI_yellow, ANSI_reset);
-    //conv2d_cpu(h_I, h_OC, h_M, height, width, kernel_dim); 
     maxpool2d_cpu(h_I, h_OC, height, width, pool_dim);
     
     // 5.2. Launch the kernel on the Device (kernel<<<1, n>>>(params))
     size_t launched_threads = static_cast<size_t>(blocksPerGrid.x) * blocksPerGrid.y * blocksPerGrid.z * threadsPerBlock.x * threadsPerBlock.y * threadsPerBlock.z;
     printf("\n%s5.2. Run the kernel in the Device (GPU), %zu threads in parallel.%s\n", ANSI_yellow, launched_threads, ANSI_reset);    
-    // conv2d_kernel<<<blocksPerGrid, threadsPerBlock>>>(d_I, d_O, d_M, height, width, kernel_dim); 
     maxpool2d_kernel<<<blocksPerGrid, threadsPerBlock>>>(d_I, d_O, height, width, pool_dim); 
 
-    // Launches the max pooling kernel        
+
+    // 6. Copy results from Device to Host (cudaMemcpy)
+    printf("\n%s6. Copy results to Host from Device%s\n", ANSI_yellow, ANSI_reset);
+    cudaMemcpy(h_OG, d_O, O_bytes, cudaMemcpyDeviceToHost);
     
+    // Display
+    display2d(h_OG, output_h, output_w, "GPU compute", "OG");
+    display2d(h_OC, output_h, output_w, "CPU compute", "OC"); 
+
+    // Verification
+    int bad_index = -1;
+    printf("%sComparison result: %s", ANSI_yellow, ANSI_reset);
+    if (are_arrays_equal_2d(h_OG, h_OC, output_h, output_w, &bad_index))
+        printf("All elements are correct.\n");
+        else
+            printf("%sError at index %d. Expected(CPU) %f, got(GPU) %f%s\n", ANSI_red, bad_index, h_OG[bad_index], h_OC[bad_index], ANSI_reset);    
 
 
      // 7. Free all memory (free, cudaFree)
@@ -177,10 +183,8 @@ int main(void)
     free(h_I);
     free(h_OC);
     free(h_OG);
-    free(h_P);
     cudaFree(d_I);
     cudaFree(d_O);
-    cudaFree(d_P);
     
     return 0;
     }
